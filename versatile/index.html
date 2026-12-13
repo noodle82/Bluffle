@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#1b1918">
+<title>Versatile</title>
+<link rel="stylesheet" href="same-rack.css?v=winner">
+</head>
+<body>
+<main>
+<p id="loading" role="status">Loading the word list…</p>
+<section id="game" class="game" hidden>
+  <div class="board-area">
+    <div id="board-status" class="board-label" hidden><span id="turn"></span><span id="clock" role="timer" aria-label="Time remaining"></span></div>
+    <div class="board-case">
+      <div id="board" class="board" aria-label="Crossword board"></div>
+      <h1 class="board-watermark"><img src="versatile-brass-lettering.webp" alt="Versatile" width="590" height="128"></h1>
+      <section id="victory" class="victory" aria-labelledby="victory-title" hidden>
+        <div class="victory-card">
+          <p id="victory-label" class="victory-label"></p>
+          <h2 id="victory-title" tabindex="-1"></h2>
+          <p id="victory-score" class="victory-score"></p>
+          <div class="controls">
+            <button id="rematch" class="primary">Rematch</button>
+            <button id="different-mode">Play a different mode</button>
+          </div>
+          <p id="rematch-status" class="subtle" role="status"></p>
+        </div>
+      </section>
+    </div>
+  </div>
+  <div class="play">
+    <div id="rack" class="rack" aria-label="Letter rack" inert></div>
+    <details id="choose-mode" class="game-menu" hidden>
+      <summary id="game-menu-label" class="primary">Choose your game</summary>
+      <div class="game-menu-options">
+        <button id="duel-cpu" type="button">Duel the computer</button>
+        <button id="duel-online" type="button" hidden>Duel online</button>
+        <button id="solo" type="button">Solo practice</button>
+        <button id="cpu" type="button">Play against 3 computers</button>
+        <button id="online" type="button" hidden>Four-player online</button>
+      </div>
+      <p class="subtle">Online matches are unavailable on this test page.</p>
+    </details>
+    <div id="handoff" class="ready-panel" hidden>
+      <h2 id="handoff-title">Ready to play</h2>
+      <p id="handoff-note"></p>
+      <label id="difficulty-control" class="difficulty" hidden>Computer difficulty
+        <select id="difficulty"><option value="easy">Easy</option><option value="medium" selected>Medium</option><option value="expert">Expert</option></select>
+      </label>
+      <button id="ready" class="primary">Ready</button>
+    </div>
+    <div id="editor">
+      <div id="preview" class="preview" hidden><strong id="preview-score"></strong><span id="preview-word"></span></div>
+      <p id="message" role="status"></p>
+      <div class="controls">
+        <button id="check-word" type="button">Check word</button>
+        <button id="submit" class="primary">Play word</button>
+        <button id="remove-tiles" type="button" disabled>Remove tiles</button>
+        <button id="pass" class="text-button">Pass</button>
+      </div>
+    </div>
+    <div id="recap" hidden>
+      <h2 id="recap-title" tabindex="-1"></h2>
+      <p id="recap-note"></p>
+      <div id="results"></div>
+      <button id="next" class="primary">Next round</button>
+    </div>
+    <div id="reveal" class="reveal" hidden aria-live="polite">
+      <h2 id="reveal-name"></h2><p id="reveal-word"></p><strong id="reveal-score"></strong>
+      <button id="skip-reveal">Skip replay</button>
+    </div>
+    <div class="table-accessories">
+      <div class="tile-bag">
+        <img id="tile-bag" src="versatile-tile-bag.webp" alt="Tile bag" width="400" height="382">
+        <span id="round"></span>
+      </div>
+      <section class="score-notepad" aria-labelledby="score-heading">
+        <div class="score-paper">
+          <h2 id="score-heading">Scores</h2>
+          <div id="standings" class="standings"></div>
+        </div>
+      </section>
+    </div>
+  </div>
+</section>
+<section id="lobby" class="handoff lobby" hidden>
+  <h2 id="lobby-title">Online table</h2>
+  <div id="lobby-menu">
+    <label for="online-name">Your name</label>
+    <input id="online-name" maxlength="20" autocomplete="nickname" placeholder="Player name">
+    <div class="controls"><button id="create-room" class="primary">Create invite</button><button id="quick-match">Quick match</button></div>
+    <label for="room-code">Room code</label>
+    <div class="controls"><input id="room-code" maxlength="6" autocomplete="off" autocapitalize="characters"><button id="join-room">Join</button></div>
+    <p class="subtle">Online players need access to this site.</p>
+  </div>
+  <div id="lobby-room" hidden>
+    <p id="room-summary"></p>
+    <ul id="room-players"></ul>
+    <div class="controls"><button id="copy-invite">Copy invite</button><button id="start-room" class="primary" hidden>Start table</button><button id="leave-room">Leave</button></div>
+  </div>
+  <p id="online-message" role="status"></p>
+</section>
+<footer>
+<button id="change-mode" class="text-button" hidden>Change mode</button>
+<details><summary>How to play</summary>
+  <p>Drag a tile onto the board, between empty squares, or back to the rack. With a keyboard, press Space to pick up a tile, use the arrow keys to move it, and press Space again to drop it.</p>
+  <p>Check word validates your current move while the clock keeps running. Remove tiles returns all of your unplayed tiles to the rack.</p>
+  <p>Versatile English accepts British and American spellings, such as COLOUR and COLOR.</p>
+  <p>Add tiles in one row or column and connect to the existing crossword. Every word you form counts. The bonus squares apply when you cover them for the first time. Use all seven rack letters in one move for 20 extra points.</p>
+  <p>Everyone plays the same board and rack in each of five rounds. Score what you played. The highest-scoring submitted move stays on the board, and its used tiles are replaced for everyone. If everyone passes, the game deals a fresh rack.</p>
+  <p>Practise solo, duel the computer, or play against three computers. You have 45 seconds per round. At zero, your most recent legal layout is played if it’s still on the board. An unfinished or invalid move counts as a pass.</p>
+</details>
+</footer>
+</main>
+<script defer src="same-rack-rules.js?v=versatile-english"></script>
+<script defer src="same-rack.js?v=versatile-english"></script>
+<script defer src="same-rack-online.js?v=winner"></script>
+</body>
+</html>
