@@ -234,7 +234,7 @@ button:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px soli
 .square.bonus-3l { background-image: var(--silver-inlay); color: #25272b }
 .square.bonus-2w { background-image: linear-gradient(#24120537, #2010075e), var(--bronze-inlay); color: #fff4e4 }
 .square.bonus-3w { background-image: var(--gold-inlay); color: #33200f }
-.square.inked, .square.draft, .rack-letter {
+.square.inked, .square.draft, .rack-letter, .guide-number {
   color: #30251c;
   background: var(--ivory) center / 100% 100% no-repeat;
   border: 1px solid transparent;
@@ -420,24 +420,19 @@ summary, .text-button { cursor: pointer; color: var(--muted); font-size: .85rem 
 }
 .quick-guide > li {
   display: grid;
-  grid-template-columns: 38px minmax(0, 1fr);
+  grid-template-columns: 44px minmax(0, 1fr);
   align-items: start;
   gap: 14px;
   line-height: 1.55;
 }
 .quick-guide > li > span:last-child { padding-top: 5px }
 .guide-number {
+  position: relative;
   display: grid;
   place-items: center;
-  width: 38px;
-  height: 38px;
-  border: 1px solid #ba9b6d;
-  border-radius: 5px;
-  background: linear-gradient(145deg, #fff5db70, #c6a57024), var(--ivory) center / cover;
-  color: #4c3621;
-  box-shadow: inset 0 1px 1px #fff9eac9, inset 0 -2px 1px #96764966, 0 3px 5px #0005;
-  font: 700 24px/1 Georgia, 'Times New Roman', serif;
-  text-shadow: 0 1px 0 #fff6df;
+  width: 44px;
+  height: 44px;
+  font-size: 28px;
 }
 .timer-setting input { width: 24px; height: 24px; margin: 0; accent-color: #bfa16b; cursor: pointer }
 
