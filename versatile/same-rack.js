@@ -1,7 +1,7 @@
 'use strict';
 
 const byId = id => document.getElementById(id);
-let board, rack, rackOrder, bag, mode, round, seat, totals, submissions, phase, draft, recent, games = 0;
+let board, rack, rackOrder, bag, mode, round, seat, totals, submissions, phase, draft, recent;
 let clock, deadline, cpuMoves;
 let onlineNames, replay, replayStyle, replayVersion = 0, replayFinish;
 let layout = currentLayout;
@@ -32,8 +32,7 @@ function start(nextMode) {
   layout = currentLayout;
   round = 1;
   totals = Array({ solo: 1, duel: 2, cpu: 4 }[mode]).fill(0);
-  ({ board, rack, bag } = dealBoard(games, games === 0));
-  games++;
+  ({ board, rack, bag } = dealBoard());
   prepareRound();
 }
 
@@ -55,7 +54,8 @@ async function showSeat(index, handoff, animateOpening = true) {
     rackElement.replaceChildren();
     byId('handoff-title').textContent = { cpu: 'Play against three computers', duel: 'Duel the computer', solo: 'Solo practice' }[mode];
     byId('difficulty-control').hidden = mode === 'solo';
-    byId('handoff-note').textContent = 'Drag tiles onto the board to build your word. You have ' + turnSeconds + ' seconds.';
+    byId('cpu-timer-control').hidden = mode !== 'duel' && mode !== 'cpu';
+    updateHandoffNote();
     render();
     byId('ready').focus();
     return;
@@ -96,9 +96,28 @@ function dealFromBag() {
   return Promise.allSettled(flights);
 }
 
+function usesTimer() {
+  return (mode !== 'duel' && mode !== 'cpu') || byId('cpu-timer').checked;
+}
+
+function updateHandoffNote() {
+  byId('handoff-note').textContent = usesTimer()
+    ? 'Drag tiles onto the board to build your word. You have ' + turnSeconds + ' seconds.'
+    : 'Take your time. Play your word or pass when you are ready.';
+}
+
 function startClock(until = Date.now() + turnSeconds * 1000) {
+  stopClock();
   const display = byId('clock');
   display.hidden = false;
+  display.classList.remove('low');
+  if (!usesTimer()) {
+    deadline = undefined;
+    display.textContent = 'Untimed';
+    display.setAttribute('aria-label', 'No time limit');
+    return;
+  }
+  display.setAttribute('aria-label', 'Time remaining');
   deadline = until;
   clock = setInterval(tick, 100);
   function tick() {
@@ -676,6 +695,7 @@ byId('change-mode').onclick = switchMode;
 byId('different-mode').onclick = switchMode;
 byId('skip-reveal').onclick = () => replayFinish?.();
 byId('ready').onclick = () => showSeat(seat, false);
+byId('cpu-timer').onchange = updateHandoffNote;
 byId('submit').onclick = () => submit(false);
 byId('pass').onclick = () => submit(true);
 byId('check-word').onclick = checkWord;
@@ -688,7 +708,7 @@ async function readWordList(path) {
 }
 
 document.addEventListener('DOMContentLoaded', () => Promise.all([
-  readWordList('words.txt'), readWordList('versatile-english.txt')
+  readWordList('words.txt?v=versatile-english-2')
 ]).then(lists => {
   indexWords(lists.join('\n'));
   byId('loading').hidden = true;

@@ -1,0 +1,23 @@
+Versatile English, edition 2 (2026-12-13)
+
+An independent game lexicon: 266,175 unique alphabetic entries.
+212,104 entries fit this 11×11 board.
+Human validation and CPU search use exactly the same list.
+
+Sources:
+1. ENABLE, by Alan Beale and M. Cooper (public domain).
+   https://github.com/dolph/dictionary/blob/master/enable1.txt
+   Original notice included as enable-public-domain.txt.
+2. YAWL, by M. Leo Cooper, with Alan Beale (public domain).
+   https://github.com/elasticdog/yawl/blob/master/yawl-0.3.2.03/word.list
+   Original notice included as yawl-LICENSE.txt.
+3. Existing SCOWL-based Versatile list and British spelling additions.
+   SCOWL permissions and notices retained in word-list-licence.txt.
+4. Versatile short-word additions: FA FAS FE FES KI KIS QI QIS ZA ZAS ZO ZOS OK EW
+   These additions are dedicated to the public domain under CC0 1.0:
+   https://creativecommons.org/publicdomain/zero/1.0/
+
+All entries are uppercased, alphabetic and deduplicated.
+No Collins/CSW or NASPA/NWL data is included in this build.
+This is Versatile's own acceptance list, not an official Scrabble dictionary;
+it may accept additional words and does not promise exact tournament parity.

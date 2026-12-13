@@ -5,10 +5,17 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#1b1918">
 <title>Versatile</title>
-<link rel="stylesheet" href="same-rack.css?v=winner">
+<link rel="preload" as="image" href="versatile-walnut.webp">
+<link rel="stylesheet" href="same-rack.css?v=wood-opening-1">
 </head>
 <body>
-<main>
+<div id="opening-screen" class="opening-screen" role="status" aria-label="Versatile">
+  <div class="opening-wood">
+    <span class="opening-wordmark" aria-hidden="true">Versa<strong>tile</strong></span>
+  </div>
+</div>
+<script defer src="opening.js?v=wood-opening-1"></script>
+<main id="game-main" hidden>
 <p id="loading" role="status">Loading the word list…</p>
 <section id="game" class="game" hidden>
   <div class="board-area">
@@ -49,6 +56,7 @@
       <label id="difficulty-control" class="difficulty" hidden>Computer difficulty
         <select id="difficulty"><option value="easy">Easy</option><option value="medium" selected>Medium</option><option value="expert">Expert</option></select>
       </label>
+      <label id="cpu-timer-control" class="difficulty timer-setting" hidden><input id="cpu-timer" type="checkbox" checked>45-second timer</label>
       <button id="ready" class="primary">Ready</button>
     </div>
     <div id="editor">
@@ -105,17 +113,23 @@
 <footer>
 <button id="change-mode" class="text-button" hidden>Change mode</button>
 <details><summary>How to play</summary>
+  <ol class="quick-guide">
+    <li>Everyone gets the same board and seven letters.</li>
+    <li>Build a connected word, check it, then press <strong>Play word</strong>. You have 45 seconds unless the timer is off.</li>
+    <li>Score points over five rounds. Each round’s best move stays on the board. Highest total wins.</li>
+  </ol>
+  <h3>In more detail</h3>
   <p>Drag a tile onto the board, between empty squares, or back to the rack. With a keyboard, press Space to pick up a tile, use the arrow keys to move it, and press Space again to drop it.</p>
   <p>Check word validates your current move while the clock keeps running. Remove tiles returns all of your unplayed tiles to the rack.</p>
-  <p>Versatile English accepts British and American spellings, such as COLOUR and COLOR.</p>
+  <p>Versatile English is our independent word-game list, including short words such as FA and British and American spellings such as COLOUR and COLOR. Each new game starts with a random word and fresh letters.</p>
   <p>Add tiles in one row or column and connect to the existing crossword. Every word you form counts. The bonus squares apply when you cover them for the first time. Use all seven rack letters in one move for 20 extra points.</p>
   <p>Everyone plays the same board and rack in each of five rounds. Score what you played. The highest-scoring submitted move stays on the board, and its used tiles are replaced for everyone. If everyone passes, the game deals a fresh rack.</p>
-  <p>Practise solo, duel the computer, or play against three computers. You have 45 seconds per round. At zero, your most recent legal layout is played if it’s still on the board. An unfinished or invalid move counts as a pass.</p>
+  <p>Practise solo, duel the computer, or play against three computers. Rounds have a 45-second timer. For computer games, you can switch the timer off before pressing Ready. With the timer on, at zero, your most recent legal layout is played if it’s still on the board. An unfinished or invalid move counts as a pass.</p>
 </details>
 </footer>
 </main>
-<script defer src="same-rack-rules.js?v=versatile-english"></script>
-<script defer src="same-rack.js?v=versatile-english"></script>
+<script defer src="same-rack-rules.js?v=versatile-english-2-timer"></script>
+<script defer src="same-rack.js?v=versatile-english-2-timer"></script>
 <script defer src="same-rack-online.js?v=winner"></script>
 </body>
 </html>

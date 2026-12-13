@@ -64,13 +64,12 @@ function boardBonuses(board, layout = currentLayout) {
 }
 const words = new Set();
 const trie = { children: new Map() };
-const shortWords = 'AM AN AS AT AW AX AY BE BY DO EH EX GO HA HE HI HO IF IN IS IT ME MY NO OF OH ON OR OX OW SO TO UH UM UP US WE YE YO';
 const value = letter => values[letter] || 1;
 const pointLabel = score => score + (score === 1 ? ' point' : ' points');
 
 function indexWords(text) {
-  for (const word of (shortWords + ' ' + text.trim()).split(/\s+/)) {
-    if (word.length < 2 || word.length > size) continue;
+  for (const word of text.toUpperCase().trim().split(/\s+/)) {
+    if (!/^[A-Z]+$/.test(word) || word.length < 2 || word.length > size) continue;
     words.add(word);
     let prefix = trie;
     for (const letter of word) {
@@ -210,18 +209,35 @@ function shuffle(letters) {
 }
 
 
-function dealBoard(seed, starter = false) {
+const openingWords = 'PLAY GARDEN STONE TRAIL RIVER CLOUD MUSIC LIGHT DREAM WATER EARTH GREEN HOUSE BREAD CHAIR TABLE TRAIN BEACH FIELD FLOWER BRIDGE FOREST SPRING WINTER SUMMER AUTUMN PLANET SILVER GOLDEN ORANGE PURPLE BASKET CANDLE CASTLE FEATHER ISLAND MARKET MEADOW POCKET WINDOW'.split(' ');
+let previousOpening;
+
+function dealBoard() {
   const board = Array(size * size).fill('');
   const bag = Object.entries(distribution).flatMap(([letter, count]) => Array(count).fill(letter));
-  const anchor = ['PLAY', 'GARDEN', 'STONE', 'TRAIL'][seed % 4];
+  // Avoid repeating the last opening, including when the page is refreshed.
+  let last = previousOpening;
+  try { last = localStorage.getItem('versatile-last-opening') || last; } catch {}
+  const choices = openingWords.filter(word => words.has(word) && word !== last);
+  const anchor = choices[Math.floor(Math.random() * choices.length)];
+  previousOpening = anchor;
+  try { localStorage.setItem('versatile-last-opening', anchor); } catch {}
+  const across = Math.random() < .5;
+  const middle = Math.floor(size / 2);
+  const start = Math.floor((size - anchor.length) / 2);
   [...anchor].forEach((letter, i) => {
-    board[Math.floor((size - 1) / 2) * size + Math.floor((size - anchor.length) / 2) + i] = letter;
+    board[across ? middle * size + start + i : (start + i) * size + middle] = letter;
     bag.splice(bag.indexOf(letter), 1);
   });
-  const rack = starter ? [...'CERSTAN'] : [];
-  rack.forEach(letter => bag.splice(bag.indexOf(letter), 1));
-  shuffle(bag);
-  while (rack.length < handSize && bag.length) rack.push(bag.pop());
+  // Deal a fresh rack, retaining a playable mixture of vowels and consonants.
+  let rack;
+  for (let attempt = 0; attempt < 100; attempt++) {
+    shuffle(bag);
+    rack = bag.splice(-handSize);
+    const vowels = rack.filter(letter => 'AEIOU'.includes(letter)).length;
+    if (vowels >= 2 && vowels <= 4 && findMoves(board, rack).length) break;
+    if (attempt < 99) bag.push(...rack);
+  }
   return { board, rack, bag };
 }
 

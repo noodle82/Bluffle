@@ -408,3 +408,37 @@ summary, .text-button { cursor: pointer; color: var(--muted); font-size: .85rem 
 @media(prefers-reduced-motion: reduce) {
   .rack-letter, .square.reveal-lower, .square.reveal-winning, .victory-card { transition: none; animation: none }
 }
+
+.timer-setting { cursor: pointer }
+.timer-setting input { width: 24px; height: 24px; margin: 0; accent-color: #bfa16b; cursor: pointer }
+
+.opening-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  padding: clamp(16px, 5vw, 64px);
+  background: radial-gradient(ellipse at 50% 38%, #4c3020a6, #110b09e8), var(--walnut) center / cover;
+}
+.opening-wood {
+  width: min(100%, 820px);
+  min-height: clamp(180px, 37vw, 340px);
+  display: grid;
+  place-items: center;
+  border: 1px solid #25170e;
+  border-radius: 14px;
+  padding: clamp(24px, 6vw, 64px) clamp(12px, 3vw, 36px);
+  background: linear-gradient(165deg, #a2724026, #170c0647), var(--walnut) center / cover;
+  box-shadow: inset 0 2px 2px #e6bc7d55, inset 0 -3px 3px #110803b3, 0 22px 65px #0009;
+}
+.opening-wordmark {
+  display: block;
+  color: #24140b;
+  font: 500 clamp(42px, 11vw, 112px)/1.2 Georgia, 'Times New Roman', serif;
+  letter-spacing: -.055em;
+  padding: .1em .12em .18em;
+  text-shadow: 0 1px 0 #d5a76eab, 1px 2px 1px #be8e5b66, 0 -1px 1px #080402, -1px 0 1px #100805;
+  filter: drop-shadow(0 -1px 0 #160b0677);
+}
+.opening-wordmark strong { font-weight: 800 }
