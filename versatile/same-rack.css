@@ -432,13 +432,19 @@ summary, .text-button { cursor: pointer; color: var(--muted); font-size: .85rem 
   background: linear-gradient(165deg, #a2724026, #170c0647), var(--walnut) center / cover;
   box-shadow: inset 0 2px 2px #e6bc7d55, inset 0 -3px 3px #110803b3, 0 22px 65px #0009;
 }
-.opening-wordmark {
-  display: block;
-  color: #24140b;
-  font: 500 clamp(42px, 11vw, 112px)/1.2 Georgia, 'Times New Roman', serif;
-  letter-spacing: -.055em;
-  padding: .1em .12em .18em;
-  text-shadow: 0 1px 0 #d5a76eab, 1px 2px 1px #be8e5b66, 0 -1px 1px #080402, -1px 0 1px #100805;
-  filter: drop-shadow(0 -1px 0 #160b0677);
+.opening-logo { display: block; width: 100%; max-width: 590px; overflow: visible }
+.carving-strokes path { fill: none; stroke: white; stroke-width: 27; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; animation: carve-letter 230ms linear var(--cut-delay) forwards }
+.carving-complete { opacity: 0; animation: finish-carving 250ms ease 1850ms forwards }
+.carving-tool { opacity: 0; pointer-events: none }
+@keyframes carve-letter { to { stroke-dashoffset: 0 } }
+@keyframes finish-carving { to { opacity: 1 } }
+#game-main.intro-pending { opacity: 0 }
+#game-main.intro-enter { opacity: 1; transition: opacity 1100ms cubic-bezier(.25,.1,.25,1) }
+.opening-screen { opacity: 1; transition: opacity 1100ms cubic-bezier(.25,.1,.25,1); pointer-events: none }
+.opening-screen.is-leaving { opacity: 0 }
+@media(prefers-reduced-motion: reduce) {
+  .carving-strokes path { animation: none; stroke-dashoffset: 0 }
+  .carving-complete { animation: none; opacity: 1 }
+  .carving-tool { display: none }
+  #game-main.intro-enter, .opening-screen { transition-duration: 200ms }
 }
-.opening-wordmark strong { font-weight: 800 }

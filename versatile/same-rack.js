@@ -713,6 +713,10 @@ document.addEventListener('DOMContentLoaded', () => Promise.all([
   indexWords(lists.join('\n'));
   byId('loading').hidden = true;
   chooseMode();
+  document.getElementById('game-main').dataset.ready = 'true';
+  document.dispatchEvent(new Event('versatile-ready'));
 }).catch(() => {
   byId('loading').textContent = 'The word list couldn’t load. Refresh to try again.';
+  document.getElementById('game-main').dataset.ready = 'true';
+  document.dispatchEvent(new Event('versatile-ready'));
 }));
