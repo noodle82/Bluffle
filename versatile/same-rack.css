@@ -410,6 +410,35 @@ summary, .text-button { cursor: pointer; color: var(--muted); font-size: .85rem 
 }
 
 .timer-setting { cursor: pointer }
+.quick-guide {
+  list-style: none;
+  display: grid;
+  gap: 16px;
+  max-width: 65ch;
+  padding: 0;
+  margin: 20px 0 24px;
+}
+.quick-guide > li {
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr);
+  align-items: start;
+  gap: 14px;
+  line-height: 1.55;
+}
+.quick-guide > li > span:last-child { padding-top: 5px }
+.guide-number {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: 1px solid #ba9b6d;
+  border-radius: 5px;
+  background: linear-gradient(145deg, #fff5db70, #c6a57024), var(--ivory) center / cover;
+  color: #4c3621;
+  box-shadow: inset 0 1px 1px #fff9eac9, inset 0 -2px 1px #96764966, 0 3px 5px #0005;
+  font: 700 24px/1 Georgia, 'Times New Roman', serif;
+  text-shadow: 0 1px 0 #fff6df;
+}
 .timer-setting input { width: 24px; height: 24px; margin: 0; accent-color: #bfa16b; cursor: pointer }
 
 .opening-screen {
