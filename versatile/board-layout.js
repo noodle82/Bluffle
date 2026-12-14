@@ -8,6 +8,18 @@
     frame = undefined;
     const viewportHeight = window.visualViewport?.height || window.innerHeight;
     document.documentElement.style.setProperty('--app-height', Math.floor(viewportHeight) + 'px');
+    if (window.matchMedia('(orientation: landscape) and (min-width: 600px)').matches) {
+      const main = document.getElementById('game-main');
+      const availableWidth = main.clientWidth - 16;
+      if (availableWidth > 0) {
+        const rail = Math.min(18, Math.max(10, innerWidth * .011));
+        const plaque = Math.min(42, Math.max(30, innerWidth * .028));
+        const gap = Math.min(24, Math.max(12, innerWidth * .018));
+        const sidebar = viewportHeight <= 540 ? 260 : 280;
+        const frameWidth = Math.floor(Math.min(viewportHeight - 16 - plaque + rail, availableWidth - gap - sidebar));
+        document.documentElement.style.setProperty('--landscape-frame', Math.max(180, frameWidth) + 'px');
+      }
+    }
     // Give the grid an explicit height as well as its CSS aspect ratio. This
     // avoids intrinsic button-row sizing stretching the board in mobile Safari.
     const width = surface.getBoundingClientRect().width;

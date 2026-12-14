@@ -18,7 +18,6 @@ function chooseMode() {
   mode = undefined;
   layout = currentLayout;
   board = Array(size * size).fill('');
-  byId('choose-mode').open = false;
   byId('rack').replaceChildren();
   byId('standings').replaceChildren();
   setView('choose');
@@ -706,12 +705,6 @@ byId('solo').onclick = () => start('solo');
 byId('duel-cpu').onclick = () => start('duel');
 byId('online').onclick = () => enterOnline();
 byId('duel-online').onclick = () => enterOnline(2);
-byId('choose-mode').addEventListener('keydown', event => {
-  if (event.key !== 'Escape' || !byId('choose-mode').open) return;
-  event.preventDefault();
-  byId('choose-mode').open = false;
-  byId('game-menu-label').focus();
-});
 function switchMode() {
   chooseMode();
   byId('game-menu-label').focus();

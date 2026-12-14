@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#1b1918">
 <title>Versatile</title>
 <link rel="preload" as="image" href="versatile-walnut.webp">
-<link rel="stylesheet" href="same-rack.css?v=v11">
+<link rel="stylesheet" href="same-rack.css?v=v12">
 </head>
 <body>
 <div id="opening-screen" class="opening-screen" role="status" aria-label="Versatile being carved into wood">
@@ -54,8 +54,8 @@
   <div class="game-side">
   <div class="play">
     <div id="rack" class="rack" aria-label="Letter rack" inert></div>
-    <details id="choose-mode" class="game-menu" hidden>
-      <summary id="game-menu-label" class="primary">Choose your game</summary>
+    <section id="choose-mode" class="game-menu" aria-labelledby="game-menu-label" hidden>
+      <h2 id="game-menu-label" tabindex="-1">Choose a game</h2>
       <div class="game-menu-options">
         <button id="duel-cpu" type="button">Duel the computer</button>
         <button id="duel-online" type="button" hidden>Duel online</button>
@@ -63,8 +63,7 @@
         <button id="cpu" type="button">Play against 3 computers</button>
         <button id="online" type="button" hidden>Four-player online</button>
       </div>
-      <p class="subtle">Online matches are unavailable on this test page.</p>
-    </details>
+    </section>
     <div id="handoff" class="ready-panel" hidden>
       <h2 id="handoff-title">Ready to play</h2>
       <p id="handoff-note"></p>
@@ -162,9 +161,9 @@
   <div id="score-history"></div>
 </dialog>
 <script defer src="same-rack-rules.js?v=v9"></script>
-<script defer src="same-rack.js?v=v9"></script>
+<script defer src="same-rack.js?v=v12"></script>
 <script defer src="same-rack-online.js?v=winner"></script>
 <script defer src="game-panels.js?v=v9"></script>
-<script defer src="board-layout.js?v=v10"></script>
+<script defer src="board-layout.js?v=v12"></script>
 </body>
 </html>
