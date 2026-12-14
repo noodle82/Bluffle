@@ -311,7 +311,7 @@ button:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px soli
   gap: 5px;
   padding: 0;
   min-width: 0;
-  border-bottom: 1px solid #554c4025;
+  border-bottom: 0;
 }
 .score-chip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
 .score-chip strong { font-weight: 700; font-variant-numeric: tabular-nums }
@@ -471,4 +471,71 @@ summary, .text-button { cursor: pointer; color: var(--muted); font-size: .85rem 
   .carving-complete { animation: none; opacity: 1 }
   .carving-tool { display: none }
   #game-main.intro-enter, .opening-screen { transition-duration: 200ms }
+}
+
+/* The table keeps its existing materials; the controls remain outside play. */
+.settings-button { margin-left: auto; display: inline-flex; align-items: center; gap: 7px; padding: 5px 9px; background: transparent; box-shadow: none; border-color: #ad916a55 }
+.settings-button svg { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round }
+.board-countdown {
+  position: absolute;
+  z-index: 3;
+  inset: var(--rail) var(--rail) var(--plaque);
+  display: grid;
+  place-items: center;
+  color: #ffe6b83b;
+  font: 700 clamp(120px, 34vw, 280px)/1 Baskerville, Georgia, serif;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.rack.return-target { outline: 2px solid #fff0b5a8; outline-offset: 4px }
+.table-accessories { width: min(100%, 540px); margin: 6px auto 0 }
+.tile-bag #round { top: 55%; display: grid; gap: 2px; line-height: 1.05 }
+.round-label { font-size: .82em; font-weight: 500 }
+#round-count { white-space: nowrap }
+.score-notepad { cursor: pointer; container-type: inline-size }
+.score-notepad:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; border-radius: 6px }
+.score-paper { font-size: clamp(10px, 5.8cqi, 15px) }
+.score-chip { border: 0; box-shadow: none; background: transparent }
+.app-dialog {
+  width: min(92vw, 520px);
+  max-height: 86dvh;
+  overflow: auto;
+  border: 1px solid #af926b;
+  border-radius: 12px;
+  padding: clamp(18px, 4vw, 28px);
+  color: var(--cream);
+  background: linear-gradient(145deg, #332a20, #201c17);
+  box-shadow: 0 20px 70px #0009;
+}
+.app-dialog::backdrop { background: #060a10b8 }
+.dialog-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 14px }
+.dialog-heading h2 { font-size: 1.7rem }
+.settings-links { display: grid; gap: 10px }
+.settings-links a { display: block; border-bottom: 1px solid #b699722e; padding: 10px 2px; color: #f0d3a6; text-decoration: none }
+.settings-links button { text-align: left; padding: 11px }
+.panel-timer-note { font-size: .85rem; color: var(--muted) }
+.app-dialog table { width: 100%; border-collapse: collapse; font-size: .86rem }
+.app-dialog th, .app-dialog td { text-align: left; border-bottom: 1px solid #c1a17d38; padding: 8px 5px; overflow-wrap: anywhere }
+.app-dialog th:nth-last-child(-n+2), .app-dialog td:nth-last-child(-n+2) { text-align: right; font-variant-numeric: tabular-nums }
+.app-dialog input { width: 100%; min-height: 44px; padding: 8px; margin-top: 5px; font: inherit }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
+.legal-page { max-width: 760px; padding-block: 36px }
+.legal-page h1 { font-size: 2.2rem }
+.legal-page h2 { margin-top: 24px; font-size: 1.35rem }
+.legal-page a { color: var(--gold) }
+@media (min-width: 900px) and (orientation: landscape) {
+  main { max-width: 1220px; padding: 16px 24px }
+  .game { grid-template-columns: minmax(0, 1fr) minmax(230px, 290px); column-gap: clamp(24px, 4vw, 56px); row-gap: 12px }
+  .board-area { grid-column: 1; grid-row: 1; width: min(100%, max(320px, calc(100dvh - 295px))); margin-inline: auto }
+  .board-case { --rail: clamp(12px, 1.8vw, 24px); --plaque: clamp(37px, 4.5vw, 56px) }
+  .play { grid-column: 1; grid-row: 2; width: min(100%, max(320px, calc(100dvh - 295px))) }
+  .table-accessories { grid-column: 2; grid-row: 1 / 3; grid-template-columns: 1fr; align-self: center; justify-items: center; gap: 28px; width: 100%; margin: 0 }
+  .tile-bag { width: 145px }
+  .score-notepad { width: 100% }
+  .tile-bag #round { font-size: .98rem }
+  .board-countdown { font-size: clamp(120px, 28vh, 250px) }
+  .play .controls { gap: 6px }
+  .play .controls button { padding-inline: 9px; font-size: .8rem }
+  footer { margin-top: 12px }
 }

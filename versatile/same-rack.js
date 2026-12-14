@@ -3,6 +3,7 @@
 const byId = id => document.getElementById(id);
 let board, rack, rackOrder, bag, mode, round, seat, totals, submissions, phase, draft, recent;
 let clock, deadline, cpuMoves;
+let scoreHistory = [], pausedTime, deferredNext;
 let onlineNames, replay, replayStyle, replayVersion = 0, replayFinish;
 let layout = currentLayout;
 const playerName = i => mode === 'online' ? onlineNames[i] : i === 0 ? 'You' : 'CPU ' + i;
@@ -31,6 +32,8 @@ function start(nextMode) {
   mode = nextMode;
   layout = currentLayout;
   round = 1;
+  scoreHistory = [];
+  deferredNext = undefined;
   totals = Array({ solo: 1, duel: 2, cpu: 4 }[mode]).fill(0);
   ({ board, rack, bag } = dealBoard());
   prepareRound();
@@ -48,13 +51,12 @@ async function showSeat(index, handoff, animateOpening = true) {
   seat = index;
   draft = new Map();
   rackOrder = rack.map((_, i) => i);
-  byId('turn').textContent = playerName(seat) + ' · ' + pointLabel(totals[seat]);
   if (handoff) {
     setView('handoff');
     rackElement.replaceChildren();
     byId('handoff-title').textContent = { cpu: 'Play against three computers', duel: 'Duel the computer', solo: 'Solo practice' }[mode];
     byId('difficulty-control').hidden = mode === 'solo';
-    byId('cpu-timer-control').hidden = mode !== 'duel' && mode !== 'cpu';
+    byId('cpu-timer-control').hidden = mode === 'online';
     updateHandoffNote();
     render();
     byId('ready').focus();
@@ -97,7 +99,7 @@ function dealFromBag() {
 }
 
 function usesTimer() {
-  return (mode !== 'duel' && mode !== 'cpu') || byId('cpu-timer').checked;
+  return mode === 'online' || byId('cpu-timer').checked;
 }
 
 function updateHandoffNote() {
@@ -124,6 +126,9 @@ function startClock(until = Date.now() + turnSeconds * 1000) {
     const seconds = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
     display.textContent = '0:' + String(seconds).padStart(2, '0');
     display.classList.toggle('low', seconds <= 5);
+    const countdown = byId('board-countdown');
+    countdown.hidden = seconds < 1 || seconds > 5;
+    countdown.textContent = seconds > 0 && seconds <= 5 ? seconds : '';
     if (!seconds) {
       if (mode === 'online') onlineClient.wait();
       else submit(Boolean(evaluate(board, rack, draft, layout).error));
@@ -136,6 +141,8 @@ function stopClock() {
   clearInterval(clock);
   clock = undefined;
   byId('clock').hidden = true;
+  byId('board-countdown').hidden = true;
+  byId('board-countdown').textContent = '';
 }
 
 function setView(view) {
@@ -143,7 +150,7 @@ function setView(view) {
   phase = view;
   byId('game').hidden = view === 'lobby';
   byId('game').dataset.view = view;
-  byId('board-status').hidden = view === 'choose';
+  byId('board-status').hidden = false;
   byId('choose-mode').hidden = view !== 'choose';
   byId('handoff').hidden = view !== 'handoff';
   byId('lobby').hidden = view !== 'lobby';
@@ -153,7 +160,7 @@ function setView(view) {
   byId('victory').hidden = true;
   byId('reveal').hidden = view !== 'replay' && view !== 'waiting';
   byId('rack').inert = view !== 'play';
-  byId('round').textContent = view === 'choose' ? rounds + ' rounds' : 'Round ' + round + ' of ' + rounds;
+  byId('round-count').textContent = (view === 'choose' ? 1 : round || 1) + ' of ' + rounds;
   byId('change-mode').hidden = view !== 'lobby' && view !== 'handoff';
 }
 
@@ -226,7 +233,7 @@ function render() {
 }
 
 function renderStandings(scores = totals) {
-  byId('standings').replaceChildren(...scores.map((score, i) => {
+  byId('standings').replaceChildren(...scores.map((score, i) => ({score, i})).sort((a, b) => b.score - a.score || a.i - b.i).map(({score, i}) => {
     const chip = document.createElement('div');
     chip.className = 'score-chip';
     const label = document.createElement('span');
@@ -280,7 +287,7 @@ function endRackDrag() {
   drag = undefined;
   active.ghost?.remove();
   active.target?.classList.remove('drop-target');
-  active.rackTile?.classList.remove('return-target');
+  rackElement.classList.remove('return-target');
   active.tile.classList.remove('drag-source');
   active.tiles?.forEach(tile => tile.style.removeProperty('--shift'));
   if (active.origin.hasPointerCapture(active.pointer)) active.origin.releasePointerCapture(active.pointer);
@@ -307,6 +314,13 @@ function beginTileDrag(event) {
   const positions = tiles.map(item => item.getBoundingClientRect());
   const from = Number(tile.dataset.position);
   drag = { ...start, tiles, positions, from, to: from, slot: rackOrder[from] };
+}
+
+function overRack(event) {
+  const rect = rackElement.getBoundingClientRect();
+  const padding = 16;
+  return event.clientX >= rect.left - padding && event.clientX <= rect.right + padding
+    && event.clientY >= rect.top - padding && event.clientY <= rect.bottom + padding;
 }
 
 function dragHit(event) {
@@ -355,11 +369,11 @@ function moveTileDrag(event) {
     drag.target = target;
   }
   if (drag.origin === boardElement) {
-    drag.rackTile?.classList.toggle('return-target', rackElement.contains(hit));
+    rackElement.classList.toggle('return-target', overRack(event));
     return;
   }
   drag.to = drag.from;
-  if (rackElement.contains(hit)) {
+  if (overRack(event)) {
     drag.positions.forEach((cell, i) => {
       if (Math.abs(cell.left - x) < Math.abs(drag.positions[drag.to].left - x)) drag.to = i;
     });
@@ -380,11 +394,13 @@ function finishTileDrag(event) {
   const target = ghost && dropSquare(hit);
   endRackDrag();
   if (!ghost) return;
-  if (target) {
+  if (fromBoard && overRack(event)) {
+    returnDraftTile(cell);
+  } else if (target) {
     placeDraftTile(slot, Number(target.dataset.square), cell);
   } else if (fromBoard) {
-    if (rackElement.contains(hit)) returnDraftTile(cell);
-  } else if (from !== to && rackElement.contains(hit)) {
+    if (overRack(event)) returnDraftTile(cell);
+  } else if (from !== to && overRack(event)) {
     moveRackTile(from, to);
   }
 }
@@ -514,7 +530,10 @@ function recap() {
     if (!final) {
       const version = replayVersion;
       setTimeout(() => {
-        if (phase === 'recap' && version === replayVersion) next();
+        if (phase === 'recap' && version === replayVersion) {
+          if (byId('settings-dialog').open || byId('history-dialog').open) deferredNext = {version, next};
+          else next();
+        }
       }, 1450);
     }
   });
@@ -523,6 +542,7 @@ function recap() {
 function playReveal(moves, complete) {
   const ordered = rankMoves(moves);
   const top = ordered.at(-1);
+  const bestScore = top.score;
   const winningBoard = [...board];
   for (const [cell, slot] of top.tiles) winningBoard[cell] = rack[slot];
   recent = new Set();
@@ -538,12 +558,12 @@ function playReveal(moves, complete) {
   moves.forEach(move => { shownScores[move.seat] -= move.score; });
   setView('replay');
   renderStandings(shownScores);
-  byId('turn').textContent = 'Move reveal';
   byId('skip-reveal').hidden = false;
   function finish() {
     if (version !== replayVersion) return;
     replayVersion++;
     replayFinish = undefined;
+    recent = moveHighlights(board, rack, top);
     for (const [cell, slot] of top.tiles) board[cell] = rack[slot];
     complete(top);
   }
@@ -552,7 +572,9 @@ function playReveal(moves, complete) {
   function show() {
     if (version !== replayVersion) return;
     const move = ordered[index++];
-    const winning = index === ordered.length;
+    const last = index === ordered.length;
+    const winning = move.score === bestScore && move.tiles.size > 0;
+    recent = moveHighlights(board, rack, move);
     shownScores[move.seat] += move.score;
     renderStandings(shownScores);
     replay = move.tiles;
@@ -562,17 +584,20 @@ function playReveal(moves, complete) {
     byId('reveal-score').textContent = pointLabel(move.score);
     renderBoard();
     const losingWord = !winning && move.tiles.size;
-    setTimeout(winning ? finish : show, reduced ? (losingWord ? 1000 : 550) : winning ? 1300 : losingWord ? 1400 : 1020);
+    setTimeout(last ? finish : show, reduced ? (losingWord ? 1000 : 550) : winning ? 1300 : losingWord ? 1400 : 1020);
   }
   show();
 }
 
 function showRecap(top, moves, benchmark, final, next) {
+  if (!scoreHistory.some(entry => entry.round === round)) {
+    scoreHistory.push({round, moves: moves.map(move => ({name: playerName(move.seat), score: move.score,
+      word: move.formed.join(' + ') || 'Pass', total: totals[move.seat]}))});
+  }
   setView('recap');
   draft.clear();
   renderStandings();
   renderBoard();
-  byId('turn').textContent = 'Move reveal';
   const highest = Math.max(...totals);
   const leaders = totals.flatMap((score, i) => score === highest ? [playerName(i)] : []);
   let title = top.tiles.size ? (top.seat === 0 && mode !== 'online' ? 'You take the board' : playerName(top.seat) + ' takes the board') : 'Everyone passed';
@@ -595,7 +620,7 @@ function showRecap(top, moves, benchmark, final, next) {
     table.append(tr);
   }
   row('th', ['Player', 'Word', 'Move']);
-  moves.forEach(move => row('td', [playerName(move.seat), move.formed.join(' + ') || 'Pass', move.score]));
+  [...moves].sort((a, b) => b.score - a.score || a.seat - b.seat).forEach(move => row('td', [playerName(move.seat), move.formed.join(' + ') || 'Pass', move.score]));
   byId('results').replaceChildren(table);
   const button = byId('next');
   button.hidden = final || !next;

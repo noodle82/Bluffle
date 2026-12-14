@@ -124,7 +124,10 @@ function evaluate(board, rack, draft, layout) {
       if (line.some(i => board[i])) linked = true;
     }
   }
-  if (!linked) return { error: 'Connect your move to a word on the board.' };
+  const opening = !board.some(Boolean);
+  if (opening && !draft.has(Math.floor(board.length / 2))) return { error: 'Place your first word across the centre square.' };
+  if (!opening && !linked) return { error: 'Connect your move to a word on the board.' };
+  if (!found.size) return { error: 'Make a word of at least two letters.' };
   let score = 0;
   const formed = [];
   const squares = boardBonuses(board, layout);
@@ -148,6 +151,8 @@ function evaluate(board, rack, draft, layout) {
 
 function findMoves(board, rack, layout) {
   const width = boardWidth(board);
+  const opening = !board.some(Boolean);
+  const centre = Math.floor(board.length / 2);
   const found = new Map();
   for (const direction of ['across', 'down']) {
     const cross = direction === 'across' ? 'down' : 'across';
@@ -186,12 +191,17 @@ function findMoves(board, rack, layout) {
         tried.add(letter);
         draft.set(cell, slot);
         used.add(slot);
-        extend(next, child, linked || Boolean(constraint));
+        extend(next, child, linked || Boolean(constraint) || (opening && cell === centre));
         draft.delete(cell);
         used.delete(slot);
       }
     }
     for (let first = 0; first < board.length; first++) {
+      if (opening) {
+        const distance = direction === 'across' ? centre - first : (centre - first) / width;
+        if (distance < 0 || distance >= rack.length || !Number.isInteger(distance)
+          || (direction === 'across' && Math.floor(first / width) !== Math.floor(centre / width))) continue;
+      }
       const previous = step(first, direction, -1, width);
       if (previous >= 0 && board[previous]) continue;
       extend(first, trie, false);
@@ -209,26 +219,9 @@ function shuffle(letters) {
 }
 
 
-const openingWords = 'PLAY GARDEN STONE TRAIL RIVER CLOUD MUSIC LIGHT DREAM WATER EARTH GREEN HOUSE BREAD CHAIR TABLE TRAIN BEACH FIELD FLOWER BRIDGE FOREST SPRING WINTER SUMMER AUTUMN PLANET SILVER GOLDEN ORANGE PURPLE BASKET CANDLE CASTLE FEATHER ISLAND MARKET MEADOW POCKET WINDOW'.split(' ');
-let previousOpening;
-
 function dealBoard() {
   const board = Array(size * size).fill('');
   const bag = Object.entries(distribution).flatMap(([letter, count]) => Array(count).fill(letter));
-  // Avoid repeating the last opening, including when the page is refreshed.
-  let last = previousOpening;
-  try { last = localStorage.getItem('versatile-last-opening') || last; } catch {}
-  const choices = openingWords.filter(word => words.has(word) && word !== last);
-  const anchor = choices[Math.floor(Math.random() * choices.length)];
-  previousOpening = anchor;
-  try { localStorage.setItem('versatile-last-opening', anchor); } catch {}
-  const across = Math.random() < .5;
-  const middle = Math.floor(size / 2);
-  const start = Math.floor((size - anchor.length) / 2);
-  [...anchor].forEach((letter, i) => {
-    board[across ? middle * size + start + i : (start + i) * size + middle] = letter;
-    bag.splice(bag.indexOf(letter), 1);
-  });
   // Deal a fresh rack, retaining a playable mixture of vowels and consonants.
   let rack;
   for (let attempt = 0; attempt < 100; attempt++) {
