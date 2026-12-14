@@ -15,9 +15,11 @@
         const rail = Math.min(18, Math.max(10, innerWidth * .011));
         const plaque = Math.min(42, Math.max(30, innerWidth * .028));
         const gap = Math.min(24, Math.max(12, innerWidth * .018));
-        const sidebar = viewportHeight <= 540 ? 260 : 280;
-        const frameWidth = Math.floor(Math.min(viewportHeight - 16 - plaque + rail, availableWidth - gap - sidebar));
+        const sidebar = 240;
+        // Prefer a larger playing surface; landscape may scroll vertically.
+        const frameWidth = Math.floor(availableWidth - gap - sidebar);
         document.documentElement.style.setProperty('--landscape-frame', Math.max(180, frameWidth) + 'px');
+        document.documentElement.style.setProperty('--landscape-frame-height', Math.max(180, frameWidth) + plaque - rail + 'px');
       }
     }
     // Give the grid an explicit height as well as its CSS aspect ratio. This
