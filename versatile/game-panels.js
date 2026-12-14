@@ -37,7 +37,21 @@ for (const dialog of [byId('settings-dialog'), byId('history-dialog')]) {
   dialog.addEventListener('close', closePanel);
   dialog.querySelector('[data-close-dialog]').onclick = () => dialog.close();
 }
-byId('settings-button').onclick = () => openPanel(byId('settings-dialog'));
+function settingsHome() {
+  byId('settings-main').hidden = false;
+  byId('help-panel').hidden = true;
+  byId('settings-heading').textContent = 'Settings';
+  byId('settings-dialog').scrollTop = 0;
+}
+byId('settings-button').onclick = () => { settingsHome(); openPanel(byId('settings-dialog')); };
+byId('help-game').onclick = () => {
+  byId('settings-main').hidden = true;
+  byId('help-panel').hidden = false;
+  byId('settings-heading').textContent = 'How to play';
+  byId('settings-dialog').scrollTop = 0;
+  byId('settings-back').focus();
+};
+byId('settings-back').onclick = () => { settingsHome(); byId('help-game').focus(); };
 byId('home-game').onclick = () => {
   deferredNext = undefined;
   switchMode();

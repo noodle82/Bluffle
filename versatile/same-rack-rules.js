@@ -145,8 +145,9 @@ function evaluate(board, rack, draft, layout) {
     formed.push(word);
     score += points * multiplier;
   }
-  if (draft.size === handSize) score += 20;
-  return { score, formed };
+  const versatile = draft.size === handSize;
+  if (versatile) score += 10;
+  return { score, formed, versatile };
 }
 
 function findMoves(board, rack, layout) {

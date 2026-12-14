@@ -161,7 +161,6 @@ function setView(view) {
   byId('reveal').hidden = view !== 'replay' && view !== 'waiting';
   byId('rack').inert = view !== 'play';
   byId('round-count').textContent = (view === 'choose' ? 1 : round || 1) + ' of ' + rounds;
-  byId('change-mode').hidden = view !== 'lobby' && view !== 'handoff';
 }
 
 function message(text, error = false) {
@@ -228,7 +227,7 @@ function render() {
   const preview = evaluate(board, rack, draft, layout);
   byId('preview').hidden = Boolean(preview.error);
   byId('preview-score').textContent = preview.error ? '' : pointLabel(preview.score);
-  byId('preview-word').textContent = preview.error ? '' : preview.formed.join(' + ');
+  byId('preview-word').textContent = preview.error ? '' : preview.formed.join(' + ') + (preview.versatile ? ' · Versatile! +10 bonus' : '');
   byId('remove-tiles').disabled = !draft.size || byId('submit').disabled;
 }
 
@@ -580,7 +579,7 @@ function playReveal(moves, complete) {
     replay = move.tiles;
     replayStyle = winning ? 'reveal-winning' : 'reveal-lower';
     byId('reveal-name').textContent = playerName(move.seat) + (winning && move.tiles.size ? ' · best move' : '');
-    byId('reveal-word').textContent = move.formed.join(' + ') || 'Pass';
+    byId('reveal-word').textContent = (move.formed.join(' + ') || 'Pass') + (move.versatile ? ' · Versatile! +10 bonus' : '');
     byId('reveal-score').textContent = pointLabel(move.score);
     renderBoard();
     const losingWord = !winning && move.tiles.size;
@@ -592,7 +591,7 @@ function playReveal(moves, complete) {
 function showRecap(top, moves, benchmark, final, next) {
   if (!scoreHistory.some(entry => entry.round === round)) {
     scoreHistory.push({round, moves: moves.map(move => ({name: playerName(move.seat), score: move.score,
-      word: move.formed.join(' + ') || 'Pass', total: totals[move.seat]}))});
+      word: (move.formed.join(' + ') || 'Pass') + (move.versatile ? ' · Versatile +10' : ''), total: totals[move.seat]}))});
   }
   setView('recap');
   draft.clear();
@@ -607,6 +606,7 @@ function showRecap(top, moves, benchmark, final, next) {
   }
   byId('recap-title').textContent = title;
   let note = top.tiles.size ? top.formed.join(' + ') + ' · ' + pointLabel(top.score) : 'The board stays as it is.';
+  if (top.versatile) note += ' · Versatile! +10 bonus';
   if (benchmark) note += ' Best available: ' + benchmark.formed.join(' + ') + ' · ' + pointLabel(benchmark.score) + '.';
   byId('recap-note').textContent = note;
   const table = document.createElement('table');
@@ -620,7 +620,7 @@ function showRecap(top, moves, benchmark, final, next) {
     table.append(tr);
   }
   row('th', ['Player', 'Word', 'Move']);
-  [...moves].sort((a, b) => b.score - a.score || a.seat - b.seat).forEach(move => row('td', [playerName(move.seat), move.formed.join(' + ') || 'Pass', move.score]));
+  [...moves].sort((a, b) => b.score - a.score || a.seat - b.seat).forEach(move => row('td', [playerName(move.seat), (move.formed.join(' + ') || 'Pass') + (move.versatile ? ' · Versatile +10' : ''), move.score]));
   byId('results').replaceChildren(table);
   const button = byId('next');
   button.hidden = final || !next;
@@ -716,7 +716,6 @@ function switchMode() {
   chooseMode();
   byId('game-menu-label').focus();
 }
-byId('change-mode').onclick = switchMode;
 byId('different-mode').onclick = switchMode;
 byId('skip-reveal').onclick = () => replayFinish?.();
 byId('ready').onclick = () => showSeat(seat, false);

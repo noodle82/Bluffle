@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#1b1918">
 <title>Versatile</title>
 <link rel="preload" as="image" href="versatile-walnut.webp">
-<link rel="stylesheet" href="same-rack.css?v=v8">
+<link rel="stylesheet" href="same-rack.css?v=v9">
 </head>
 <body>
 <div id="opening-screen" class="opening-screen" role="status" aria-label="Versatile being carved into wood">
@@ -33,10 +33,9 @@
 <p id="loading" role="status">Loading the word list…</p>
 <section id="game" class="game" hidden>
   <div class="board-area">
-    <div id="board-status" class="board-label"><span id="clock" role="timer" aria-label="Time remaining" hidden></span><button id="settings-button" class="settings-button" type="button" aria-label="Settings" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4M5 5l3 3m8 8 3 3M5 19l3-3m8-8 3-3"/></svg><span>Settings</span></button></div>
+    <div id="board-status" class="board-label"><span id="clock" role="timer" aria-label="Time remaining" hidden></span><span id="board-countdown" class="board-countdown" aria-hidden="true" hidden></span><button id="settings-button" class="settings-button" type="button" aria-label="Settings" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4M5 5l3 3m8 8 3 3M5 19l3-3m8-8 3-3"/></svg><span>Settings</span></button></div>
     <div class="board-case">
       <div id="board" class="board" aria-label="Crossword board"></div>
-      <div id="board-countdown" class="board-countdown" aria-hidden="true" hidden></div>
       <h1 class="board-watermark"><img src="versatile-brass-lettering.webp" alt="Versatile" width="590" height="128"></h1>
       <section id="victory" class="victory" aria-labelledby="victory-title" hidden>
         <div class="victory-card">
@@ -52,6 +51,7 @@
       </section>
     </div>
   </div>
+  <div class="game-side">
   <div class="play">
     <div id="rack" class="rack" aria-label="Letter rack" inert></div>
     <details id="choose-mode" class="game-menu" hidden>
@@ -108,6 +108,7 @@
         </div>
       </section>
     </div>
+  </div>
 </section>
 <section id="lobby" class="handoff lobby" hidden>
   <h2 id="lobby-title">Online table</h2>
@@ -126,9 +127,20 @@
   </div>
   <p id="online-message" role="status"></p>
 </section>
-<footer>
-<button id="change-mode" class="text-button" hidden>Change mode</button>
-<details><summary>How to play</summary>
+
+</main>
+<dialog id="settings-dialog" class="app-dialog" aria-labelledby="settings-heading">
+  <div class="dialog-heading"><h2 id="settings-heading">Settings</h2><button type="button" data-close-dialog aria-label="Close settings">Close</button></div>
+  <p class="panel-timer-note" hidden>The timer is paused while this panel is open.</p>
+  <div id="settings-main">
+    <nav class="settings-actions" aria-label="Game settings"><button id="help-game" class="settings-action" type="button"><span class="settings-action-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6c2 0 2 2 2 2s0-2 2-2h6v15h-6c-2 0-2 1-2 1s0-1-2-1H4V4Zm8 2v14"/></svg></span><span>How to play</span></button>
+      <button id="home-game" class="settings-action" type="button"><span class="settings-action-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H4v16h6M14 8l4 4-4 4m-6-4h10"/></svg></span><span>Quit game</span></button>
+      <button id="share-game" class="settings-action" type="button"><span class="settings-action-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m-4 4 4-4 4 4M5 12v8h14v-8"/></svg></span><span>Share</span></button></nav>
+    <nav class="settings-legal" aria-label="Information"><a href="terms.html" target="_blank" rel="noopener">Terms</a><a href="privacy.html" target="_blank" rel="noopener">Privacy</a><a href="mailto:support@bluffle.co.uk">Contact</a></nav>
+    <p id="share-status" role="status"></p>
+    <label id="share-link-label" hidden>Game link<input id="share-link" readonly value="https://bluffle.co.uk/versatile/"></label>
+  </div>
+  <section id="help-panel" hidden><button id="settings-back" class="help-back" type="button">Back to settings</button>
   <ol class="quick-guide" role="list">
     <li><span class="guide-number" aria-hidden="true">1<small class="tile-value">1</small></span><span>Start with an empty board and seven letters.</span></li>
     <li><span class="guide-number" aria-hidden="true">2<small class="tile-value">2</small></span><span>Build your first word across the centre. Check it, then press <strong>Play word</strong>. You have 45 seconds unless the timer is off.</span></li>
@@ -137,35 +149,21 @@
   <h3>In more detail</h3>
   <p>Drag a tile onto the board, between empty squares, or back to the rack. With a keyboard, press Space to pick up a tile, use the arrow keys to move it, and press Space again to drop it.</p>
   <p>Check word validates your current move while the clock keeps running. Remove tiles returns all of your unplayed tiles to the rack.</p>
-  <p>Drop an unplayed tile anywhere on the rack to return it. Tap the score notepad for round-by-round history. Settings gives you sharing, support and a way back to the home screen.</p>
+  <p>Drop an unplayed tile anywhere on the rack to return it. Tap the score notepad for round-by-round history. Settings gives you these instructions, sharing, support and a way to quit the game.</p>
   <p>Versatile English is our independent word-game list, including short words such as FA and British and American spellings such as COLOUR and COLOR. Each new game starts with an empty board and fresh letters.</p>
-  <p>Start with a word of at least two letters across the centre square. After that, add tiles in one row or column and connect to the existing crossword. Every word you form counts. The bonus squares apply when you cover them for the first time. Use all seven rack letters in one move for 20 extra points.</p>
+  <p>Start with a word of at least two letters across the centre square. After that, add tiles in one row or column and connect to the existing crossword. Every word you form counts. The bonus squares apply when you cover them for the first time. Use all seven rack letters in one move to score a Versatile and earn 10 extra points.</p>
   <p>Everyone plays the same board and rack in each of five rounds. Score what you played. The highest-scoring submitted move stays on the board, and its used tiles are replaced for everyone. If everyone passes, the game deals a fresh rack.</p>
   <p>Practise solo, duel the computer, or play against three computers. The timer is off by default. Turn on the optional 45-second timer before pressing Ready for an extra challenge. With the timer on, at zero, your most recent legal layout is played if it’s still on the board. An unfinished or invalid move counts as a pass.</p>
-</details>
-</footer>
-</main>
-<dialog id="settings-dialog" class="app-dialog" aria-labelledby="settings-heading">
-  <div class="dialog-heading"><h2 id="settings-heading">Settings</h2><button type="button" data-close-dialog aria-label="Close settings">Close</button></div>
-  <p class="panel-timer-note" hidden>The timer is paused while this panel is open.</p>
-  <nav class="settings-links" aria-label="Game settings">
-    <button id="share-game" type="button">Share with friends</button>
-    <button id="home-game" type="button">Quit game / back to home</button>
-    <a href="terms.html" target="_blank" rel="noopener">Terms &amp; conditions</a>
-    <a href="privacy.html" target="_blank" rel="noopener">Privacy</a>
-    <a href="mailto:support@bluffle.co.uk">Contact support</a>
-  </nav>
-  <p id="share-status" role="status"></p>
-  <label id="share-link-label" hidden>Game link<input id="share-link" readonly value="https://bluffle.co.uk/versatile/"></label>
+</section>
 </dialog>
 <dialog id="history-dialog" class="app-dialog history-dialog" aria-labelledby="history-heading">
   <div class="dialog-heading"><h2 id="history-heading">Score history</h2><button type="button" data-close-dialog aria-label="Close score history">Close</button></div>
   <p class="panel-timer-note" hidden>The timer is paused while this panel is open.</p>
   <div id="score-history"></div>
 </dialog>
-<script defer src="same-rack-rules.js?v=v8"></script>
-<script defer src="same-rack.js?v=v8"></script>
+<script defer src="same-rack-rules.js?v=v9"></script>
+<script defer src="same-rack.js?v=v9"></script>
 <script defer src="same-rack-online.js?v=winner"></script>
-<script defer src="game-panels.js?v=v8"></script>
+<script defer src="game-panels.js?v=v9"></script>
 </body>
 </html>
