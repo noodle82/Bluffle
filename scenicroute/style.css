@@ -93,3 +93,11 @@ body.playing>.top,body.playing>footer{display:none}
 .stage-bottom .icon-control:active{transform:translateY(2px);box-shadow:0 2px 0 #1d123c}
 @media(max-height:420px){.stage-bottom{padding:3px 0}.stage-bottom .icon-control{height:44px;padding:7px}.stage-bottom [data-action=pause]{height:48px}}
 .play-mic-status{font-size:12px!important;min-height:0;margin:0!important;color:#b6f2d7!important}.play-mic-status:empty{display:none}.mic-check{display:flex;gap:8px;flex-wrap:wrap}.mic-check select{max-width:100%;min-height:44px;border-radius:10px}.mic-check p{flex-basis:100%}
+
+.game.longer{border-width:2px;background:#ffe9a1!important;border-color:#bb8a18!important;color:#39264f}.game.longer .game-length{color:#654700;font-weight:800}.journey-road.estimated .journey-car{transition:left .35s ease}.journey-road.estimated .road-surface span{transition:width .35s ease}
+@media(prefers-reduced-motion:reduce){.journey-road.estimated .journey-car,.journey-road.estimated .road-surface span{transition:none}}
+
+.game{touch-action:manipulation}
+
+.setup-flow{max-width:800px;margin:0 auto;padding-top:28px}.setup-title{font-size:clamp(28px,5vw,40px);line-height:1.12;letter-spacing:-1.2px;margin:0}.setup-flow .setup-step{display:flex;align-items:center;gap:10px;font-size:20px;letter-spacing:-.4px;line-height:1.25;margin:0 0 14px}.setup-flow .tripCard{margin:0 0 15px}.setup-flow .tripCard .button{max-width:360px}.advanced-settings summary{cursor:pointer;font-size:16px;font-weight:800;min-height:26px}.advanced-content{padding-top:10px}.advanced-content>#voicePreview{margin-top:12px}.advanced-content .voice-control{max-width:100%}.journey-panel.playlist-summary{position:sticky;top:8px;z-index:5;box-shadow:0 7px 22px #28184918}.setup-flow .crew #players{grid-template-columns:repeat(auto-fit,minmax(245px,1fr))}.setup-flow .games{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
+@media(max-width:480px){.setup-flow .games{grid-template-columns:repeat(2,minmax(0,1fr))}.setup-flow .crew #players{grid-template-columns:1fr}.setup-flow .panel{padding:16px}.setup-flow .game{grid-template-columns:34px minmax(0,1fr);gap:6px;padding:7px 6px}.setup-flow .game-icon{width:34px}.setup-flow .game-name{font-size:12px}.setup-flow .game-name small{font-size:11px}.setup-flow .game.longer{padding:6px 5px}}

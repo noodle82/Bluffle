@@ -4,8 +4,8 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#281849"><meta name="description" content="Family car games you can play aloud. Pick your favourites or let the host choose games for your journey.">
 <title>Let’s Take the Scenic Route</title>
-<link rel="icon" type="image/png" href="./route-yellow-192.png"><link rel="apple-touch-icon" href="./route-yellow-192.png"><link rel="manifest" href="./manifest.webmanifest?v=19"><link rel="stylesheet" href="./style.css?v=37">
-<script defer src="./recordings.js?v=37"></script><script defer src="./games.js?v=27"></script><script defer src="./host-script.js?v=37"></script><script defer src="./host-audio.js?v=37"></script><script defer src="./narration.js?v=37"></script><script defer src="./spotter-art.js?v=37"></script><script defer src="./soundtrack.js?v=38"></script><script defer src="./speech-input.js?v=37"></script><script defer src="./app.js?v=38"></script>
+<link rel="icon" type="image/png" href="./route-yellow-192.png"><link rel="apple-touch-icon" href="./route-yellow-192.png"><link rel="manifest" href="./manifest.webmanifest?v=19"><link rel="stylesheet" href="./style.css?v=39">
+<script defer src="./recordings.js?v=37"></script><script defer src="./games.js?v=27"></script><script defer src="./host-script.js?v=37"></script><script defer src="./host-audio.js?v=37"></script><script defer src="./narration.js?v=37"></script><script defer src="./spotter-art.js?v=37"></script><script defer src="./soundtrack.js?v=38"></script><script defer src="./speech-input.js?v=37"></script><script defer src="./app.js?v=39"></script>
 </head>
 <body>
 <header class="top"><div class="wrap nav">
@@ -14,31 +14,28 @@
 <button class="outline audio" id="audio"><span aria-hidden="true">◖))</span> <span id="audioLabel">Audio on</span></button>
 </div></header>
 <main id="setup" class="wrap">
-<section class="hero">
-<div class="hero-copy">
-<h1>Let’s take the<br><em>scenic route.</em></h1>
-<p>Pick your games or let the host choose for the journey. Then listen, shout your answers and play together.</p>
-<button class="button yellow" id="planNow">Plan our trip <span aria-hidden="true">✦</span></button>
-</div><div class="hero-art" role="img" aria-label="A yellow car winding through colourful countryside"></div>
-</section>
-<section class="planner" id="planner" tabindex="-1">
-<div class="section-title"><div><h2>Plan your trip</h2><p>One game or a whole car full of fun.</p></div><button class="outline" id="voicePreview">♫ Meet the host</button></div>
-<div class="layout">
-<div>
-<section class="panel journey-panel">
-<div class="journey-heading"><h3><span class="step mint" aria-hidden="true">◷</span> <label for="journeyMinutes">How long have we got?</label></h3><output class="journey-value" id="journeyValue" for="journeyMinutes" aria-live="off">45 min</output></div>
+<section class="planner setup-flow" id="planner" tabindex="-1">
+<div class="section-title"><div><h1 class="setup-title">Let’s take the scenic route.</h1><p>Pick how to play, add your crew, and we’ll take it from there.</p></div></div>
+<section class="panel"><h2 class="setup-step"><span class="step lilac" aria-hidden="true">1</span> What shall we play?</h2><div id="modes" class="modes"></div></section>
+<section class="panel crew"><h2 class="setup-step"><span class="step yellow" aria-hidden="true">2</span> Who’s playing?</h2>
+<div id="players"></div>
+<form id="playerForm"><label class="sr" for="playerName">Player name</label><input id="playerName" maxlength="24" placeholder="Add a name or nickname" required><label class="sr" for="playerAge">Age in years, optional</label><input id="playerAge" class="age-input" type="number" min="0" max="120" step="1" inputmode="numeric" placeholder="Age"><button class="outline" type="submit" aria-label="Add player">+</button></form><p class="small">Add ages to tailor Trivia questions.</p><p class="small" id="playerError" role="status"></p>
+<p class="small">When the host asks, say a player’s name. A passenger can also tap to score.</p></section>
+<div class="round-builder">
+<section class="panel journey-panel" id="journeyPanel" hidden>
+<div class="journey-heading"><h3><span class="step mint" aria-hidden="true">3</span> <label id="journeyHeading" for="journeyMinutes">How long have we got?</label></h3><output class="journey-value" id="journeyValue" for="journeyMinutes" aria-live="off">45 min</output></div>
 <div class="journey-road" id="journeyRoad">
 <div class="road-surface" aria-hidden="true"><span></span></div>
 <img class="journey-car" src="./mini-profile.webp" alt="" aria-hidden="true" draggable="false">
 <input class="journey-slider" type="range" id="journeyMinutes" min="5" max="360" value="45" step="5" aria-valuetext="45 minutes">
 </div>
-<div class="journey-ends" aria-hidden="true"><span>5 min</span><span>6 hrs</span></div>
+<div class="journey-ends" aria-hidden="true"><span id="journeyStart">5 min</span><span id="journeyEnd">6 hrs</span></div><p id="journeyHint" class="small" hidden></p>
 </section>
-<section class="panel"><h3><span class="step lilac">✦</span> What shall we play?</h3><div id="modes" class="modes"></div></section>
-<section class="panel games-panel" id="gamePanel" tabindex="-1"><h3><span class="step peach">★</span> Games library</h3><p id="gameHint" class="muted"></p><div class="games" id="games"></div></section>
+<section class="panel games-panel" id="gamePanel" tabindex="-1" hidden><h2 class="setup-step" id="gamesHeading">Add your games</h2><p id="gameHint" class="muted"></p><div id="games" class="games"></div></section>
 </div>
-<aside><section class="panel crew"><h3><span class="step yellow">☺</span> Who’s playing?</h3><div id="players"></div>
-<form id="playerForm"><label class="sr" for="playerName">Player name</label><input id="playerName" maxlength="24" placeholder="Add a name or nickname" required><label class="sr" for="playerAge">Age in years, optional</label><input id="playerAge" class="age-input" type="number" min="0" max="120" step="1" inputmode="numeric" placeholder="Age"><button class="outline" type="submit" aria-label="Add player">+</button></form><p class="small">Add ages to tailor Trivia questions.</p><p class="small" id="playerError" role="status"></p>
+<section class="tripCard" id="tripCard" hidden><p class="eyebrow">YOUR TRIP</p><h3 id="tripTitle"></h3><p id="tripInfo"></p><button class="button yellow" id="start">▶ &nbsp; Start playing</button><p id="startError" role="status"></p></section>
+
+<details class="panel advanced-settings" id="advancedSettings"><summary>Advanced settings</summary><div class="advanced-content"><p class="small">Voice, playback and sound checks.</p><button class="outline" id="voicePreview" type="button">♫ Meet the host</button>
 <label class="toggle"><input id="autoVoice" type="checkbox"> Voice controls and scoring</label>
 <label class="toggle"><input id="autoplay" type="checkbox" checked> Play automatically</label>
 <p class="small">The host moves on after each answer. Turn off automatic play to advance by tap.</p>
@@ -47,9 +44,8 @@
 <div class="voice-control"><label for="recordedHost">Your host</label><select id="recordedHost"></select><p id="hostChoiceHint" class="small">Hear your host with Meet the host.</p></div>
 <div class="voice-control"><label for="hostVoice">Device voice fallback</label><select id="hostVoice"><option value="">Automatic British English</option></select><p id="voiceHint" class="small">Try a voice with Meet the host.</p></div>
 <div class="voice-control"><label for="musicLevel">Music level</label><input id="musicLevel" type="range" min="0" max="100" value="35" aria-describedby="musicHint"><button class="outline" type="button" id="testMusic">Test music and end cue</button><p id="musicHint" class="small" role="status">A different elevator track for each game, with three short beeps and a longer, higher finishing beep. Zero turns it off.</p></div>
+</div></details>
 </section>
-<section class="tripCard"><p class="eyebrow">YOUR TRIP</p><h3 id="tripTitle"></h3><p id="tripInfo"></p><button class="button yellow" id="start">▶ &nbsp; Start playing</button><p id="startError" role="status"></p></section>
-</aside></div></section>
 </main>
 <main id="stage" class="wrap" hidden></main>
 <dialog id="finishDialog" class="finish-dialog" aria-labelledby="finishTitle" aria-describedby="finishDescription">

@@ -19,7 +19,8 @@ const modes = [
 const speech = window.speechSynthesis;
 const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 const prefs = readPrefs();
-let players = prefs.players, mode = "random", selected = [];
+let players = prefs.players, mode = "", selected = [];
+const longerGames=new Set();
 const playerAges=new Map(Object.entries(prefs.ages).filter(([,age])=>parseAge(age)!==undefined).map(([key,age])=>[key,parseAge(age)]));
 let run = null, timer = null, clockTimer = null, phaseSerial = 0, recognition = null, recognitionTimer = null, audioContext, speechToken = 0;
 let audioEnabled = prefs.audio, requestVoice = prefs.voice, hostVoice = prefs.hostVoice || "";
@@ -65,14 +66,19 @@ function gameArtwork(id,className) {
  return `<img class="${className}${memory?" memory-art":""}" src="${src}" alt="" width="240" height="240" decoding="async">`;
 }
 function showPlan() {
+ $("gamePanel").hidden=!mode||mode==="random";$("journeyPanel").hidden=!mode||mode==="single";$("tripCard").hidden=!mode;
+ $("gamesHeading").innerHTML=mode==="single"?'<span class="step peach" aria-hidden="true">3</span> Pick a game':"Add your games";
+ $("start").disabled=!mode||!players.length||(mode!=="random"&&!selected.length);
  $("modes").innerHTML=modes.map(([id,label,desc])=>`<button class="mode ${mode===id?"selected":""}" aria-pressed="${mode===id}" data-mode="${id}">${label}<span>${desc}</span></button>`).join("");
- $("gameHint").textContent=mode==="random"?"Tap any game to play it on its own.":mode==="single"?"Pick a game to play.":"Tap games in the order you’d like to play them.";
+ $("gameHint").textContent=mode==="random"?"Tap any game to play it on its own.":mode==="single"?"Pick a game to play.":"Tap once to add, again for a longer round, and a third time to remove. Spotter runs alongside your games.";
  const playlist=selected.filter(id=>id!=="spotter");
  $("games").innerHTML=GAMES.map(g=>{
   const chosen=selected.includes(g.id);
+  const longer=mode==="playlist"&&chosen&&longerGames.has(g.id);
+  const settings=roundSettings(g,mode,players.length,longer);
   const order=playlist.indexOf(g.id);
   const note=g.parallel?(mode==="random"?"Included in Surprise me":"Play alone or alongside games"):g.forFun?"Just for fun":"";
-  return `<button class="game ${chosen?"selected":""}" aria-pressed="${chosen}" data-game="${g.id}">${gameArtwork(g.art||g.id,"game-icon")}<span class="game-name">${g.name}${mode==="playlist"&&order>=0?" · "+(order+1):""}${note?`<small>${note}</small>`:""}</span></button>`;
+  return `<button class="game ${chosen?"selected":""}${longer?" longer":""}" aria-pressed="${chosen}" data-game="${g.id}" data-length="${longer?"long":"standard"}"${mode==="playlist"?` aria-label="${escapeHtml(g.name)}. ${escapeHtml(settings.label)}. ${!chosen?"Tap to add.":g.parallel?"Tap to remove.":longer?"Longer round selected. Tap to remove.":"Selected. Tap for a longer round."}"`:""}>${gameArtwork(g.art||g.id,"game-icon")}<span class="game-name">${g.name}${mode==="playlist"&&order>=0?" · "+(order+1):""}${mode==="playlist"&&!g.parallel?`<small class="game-length">${longer?"Longer · ":""}${settings.label}</small>`:""}${note?`<small>${note}</small>`:""}</span></button>`;
  }).join("");
  updateTripSummary();
 }
@@ -80,23 +86,31 @@ function lengthMinutes() {
  return $("journeyMinutes").valueAsNumber;
 }
 function journeyLabel(minutes,spoken=false) {
+ if(!minutes)return spoken?"0 minutes":"0 min";
  const hours=Math.floor(minutes/60), remainder=minutes%60;
  const hourLabel=hours?`${hours} ${spoken?(hours===1?"hour":"hours"):"hr"}`:"";
  const minuteLabel=remainder?`${remainder} ${spoken?(remainder===1?"minute":"minutes"):"min"}`:"";
  return [hourLabel,minuteLabel].filter(Boolean).join(" ");
 }
 function updateTripSummary() {
- const slider=$("journeyMinutes"), minutes=lengthMinutes();
- const share=(minutes-Number(slider.min))/(Number(slider.max)-Number(slider.min));
- $("journeyRoad").style.setProperty("--journey-share",share);
- $("journeyValue").textContent=journeyLabel(minutes);
- slider.setAttribute("aria-valuetext",journeyLabel(minutes,true));
- const spotter=mode==="random"||selected.includes("spotter");
- const count=mode==="random"?plannedRoundCount(minutes):selected.filter(id=>id!=="spotter").length;
+ const slider=$("journeyMinutes"),spotter=mode==="random"||selected.includes("spotter");
+ const count=mode==="random"?plannedRoundCount(lengthMinutes()):selected.filter(id=>id!=="spotter").length;
  const standalone=spotter&&count===0;
- $("tripTitle").textContent=standalone?"Spotter Challenge":mode==="random"?`${journeyLabel(minutes)} of games`:mode==="playlist"?"Your playlist":"One game";
- const rounds=standalone?journeyLabel(minutes):`${count} ${count===1?"round":"rounds"}${spotter?" + Spotter Challenge":""}`;
- $("tripInfo").textContent=`${rounds} · ${players.length} ${players.length===1?"player":"players"}`;
+ const estimated=mode==="playlist"&&!standalone;
+ const minutes=estimated?estimatePlaylistMinutes():lengthMinutes();
+ const share=estimated?Math.min(1,estimatePlaylistSeconds()/7200):(minutes-Number(slider.min))/(Number(slider.max)-Number(slider.min));
+ const road=$("journeyRoad");road.style.setProperty("--journey-share",share);road.classList.toggle('estimated',estimated);$("journeyPanel").classList.toggle("playlist-summary",estimated);
+ slider.hidden=estimated;$("journeyHeading").textContent=estimated?"Your playlist length":"How long have we got?";
+ $("journeyHeading").htmlFor=estimated?'':"journeyMinutes";
+ $("journeyValue").textContent=(estimated&&minutes?'≈ ':'')+(minutes?journeyLabel(minutes):'0 min');
+ $("journeyValue").setAttribute('aria-live',estimated?'polite':'off');
+ $("journeyStart").textContent=estimated?'0 min':'5 min';$("journeyEnd").textContent=estimated?'2 hrs+':'6 hrs';
+ $("journeyHint").hidden=!estimated;$("journeyHint").textContent=count?'Includes the host and scoring. Pauses and chatting may make it longer.':'Add games below to build your playlist.';
+ if(estimated){road.setAttribute('role','img');road.setAttribute('aria-label','Estimated playlist length: '+journeyLabel(minutes,true));}
+ else{road.removeAttribute('role');road.removeAttribute('aria-label');slider.setAttribute("aria-valuetext",journeyLabel(minutes,true));}
+ $("tripTitle").textContent=standalone?"Spotter Challenge":mode==="random"?journeyLabel(minutes)+" of games":mode==="playlist"?"Your playlist":"One game";
+ const rounds=standalone?journeyLabel(minutes):count+" "+(count===1?"round":"rounds")+(spotter?" + Spotter Challenge":"");
+ $("tripInfo").textContent=rounds+(estimated&&count?' · about '+journeyLabel(minutes):'')+" · "+players.length+" "+(players.length===1?"player":"players");
  $("startError").textContent="";
 }
 function showPlayers() {
@@ -387,7 +401,7 @@ function playerPrompt(question) {
   const name=run.names[currentCard().speaker];
   return `${name}, you’re up ${run.ci===0?"first":"next"}. Defend this. ${question}`;
  }
- if(current().game.id==="tennis")return `${question} ${run.names[run.rallyStarter]}, you’re up first. Go!`;
+ if(current().game.id==="tennis")return `${question} ${run.names[(run.rallyStarter+run.ci)%run.names.length]}, you’re up first. Go!`;
  return isPlayerTurn()?`${run.names[turnPlayer()]}, ${question.charAt(0).toLowerCase()}${question.slice(1)}`:question;
 }
 function scoresQuestion() {
@@ -518,6 +532,64 @@ function paint() {
   target?.focus({preventScroll:true});
  }
 }
+// One definition drives tile labels, the generated rounds and duration estimates.
+function roundSettings(game,tripMode,playerCount=players.length,longer=false){
+ const countPlayers=Math.max(1,playerCount);
+ const turnGame=game.id==='trivia'||game.id==='threes';
+ let count=turnGame||game.id==='defend'?countPlayers:game.id==='riddles'?3:['finale','tennis'].includes(game.id)?1:tripMode==='single'?Math.min(5,game.cards.length):game.id==='memory'?1:['Comedy','Story'].includes(game.kind)?2:3;
+ let timerOverride;
+ if(tripMode==='playlist'&&longer){
+  if(turnGame)count=countPlayers*2;
+  else if(game.id==='defend')timerOverride=45;
+  else if(game.id==='memory')timerOverride=90;
+  else if(['tennis','story','finale'].includes(game.id))count=3;
+  else if(['debate','wrong'].includes(game.id))count=4;
+  else count=5;
+ }
+ if(game.id!=='trivia')count=Math.min(count,game.cards.length);
+ const quantity=(n,singular,plural=singular+'s')=>`${n} ${n===1?singular:plural}`;
+ let label;
+ if(game.parallel)label='Alongside your games';
+ else if(turnGame)label=quantity(count/countPlayers,game.id==='trivia'?'question':'turn')+' each';
+ else if(game.id==='defend')label=`1 turn each · ${timerOverride||28} sec`;
+ else if(game.id==='memory')label=`1 list · ${timerOverride||60} sec`;
+ else if(game.id==='story')label=quantity(count,'story','stories');
+ else if(game.id==='tennis')label=quantity(count,'rally','rallies');
+ else if(game.id==='finale')label=quantity(count,'connection');
+ else label=quantity(count,game.kind==='Listen'?'sound':'question');
+ return {count,timerOverride,label};
+}
+function estimatePlaylistMinutes(){return Math.max(0,Math.ceil(estimatePlaylistSeconds()/60));}
+function estimatePlaylistSeconds(){
+ const games=selected.map(id=>DECK.get(id)).filter(game=>game&&!game.parallel);
+ if(!games.length)return 0;
+ const spoken=words=>String(words||'').trim().split(/\s+/).filter(Boolean).length/2.6+.35;
+ const average=list=>list.reduce((sum,n)=>sum+n,0)/Math.max(1,list.length);
+ // Allow for the welcome/name check, then normal host delivery and a prompt reply.
+ // This is an estimate: early answers, pauses and cabin conversation change the trip.
+ let seconds=spoken(HOST_SCRIPT.welcome[0])+spoken(HOST_PAUSE_HELP)+players.reduce((sum,name)=>sum+spoken(name),0)+15;
+ for(const game of games){
+  const settings=roundSettings(game,'playlist',players.length,longerGames.has(game.id));
+  const deck=game.id==='trivia'?players.flatMap(name=>triviaCards(triviaLevel(playerAges.get(cleanName(name))))):game.cards;
+  seconds+=spoken(game.name)+spoken(game.intro)+5;
+  const questionTime=deck.map(c=>{
+   let timer=settings.timerOverride||c.sec;
+   if(game.id==='story')timer=Math.max(timer,players.length*18);
+   if(game.id==='tennis')timer=23.5;
+   if(c.clues)timer=c.sec*c.clues.length+c.clues.reduce((sum,line)=>sum+spoken(line),0);
+   const sounds=c.sound?(Array.isArray(c.sound)?c.sound:[c.sound]):[];
+   const playback=sounds.length?2*sounds.reduce((sum,id)=>sum+(RECORDINGS[id]?.duration||3)+.23,0)+spoken('Here it is once more.')+.43:0;
+   const prompt=spoken(c.q)+(c.repeat?spoken(c.q)+spoken('Here it is once more.'):0)+(game.id==='trivia'||game.id==='threes'?1:0);
+   const scoring=game.forFun?3:game.id==='defend'?1:spoken('Who gets the point? Say the winner’s name after the beep.')+4+spoken('One point to the winner.')+4;
+   return prompt+playback+timer+spoken(c.a)+scoring+(c.together?5:0);
+  });
+  seconds+=settings.count*average(questionTime);
+  // Voting is once per Defend game; a short recap follows scored games.
+  seconds+=game.id==='defend'?20:game.forFun?3:12+players.length*2;
+ }
+ return seconds;
+}
+
 function buildRounds(games,tripMode,playerCount=players.length) {
  const used=new Map();
  const triviaDecks=new Map();
@@ -528,8 +600,9 @@ function buildRounds(games,tripMode,playerCount=players.length) {
   return deck.pop();
  }
  return games.map((game,i)=>{
-  if(game.id==="trivia")return {game,cards:players.map(pickTrivia),index:i};
-  const take=(game.id==="threes"||isPitchGame(game))?playerCount:game.id==="riddles"?3:game.id==="finale"||game.id==="tennis"?1:tripMode==="single"?Math.min(5,game.cards.length):game.id==="memory"?1:game.kind==="Comedy"||game.kind==="Story"?2:3;
+  const settings=roundSettings(game,tripMode,playerCount,tripMode==="playlist"&&longerGames.has(game.id));
+  const take=settings.count;
+  if(game.id==="trivia")return {game,cards:Array.from({length:take},(_,turn)=>pickTrivia(players[turn%playerCount])),index:i};
   let pool=used.get(game.id)||[];
   if(pool.length<take) {
    const rest=shuffle(game.cards.filter(card=>!pool.includes(card)));
@@ -541,6 +614,7 @@ function buildRounds(games,tripMode,playerCount=players.length) {
    pool.splice(take-1,0,instrument);
   }
   let cards=pool.slice(0,take);
+  if(settings.timerOverride)cards=cards.map(c=>({...c,sec:settings.timerOverride}));
   if(isPitchGame(game)){
    const order=shuffle(Array.from({length:playerCount},(_,index)=>index));
    cards=cards.map((card,index)=>({...card,speaker:order[index]}));
@@ -550,7 +624,7 @@ function buildRounds(games,tripMode,playerCount=players.length) {
  });
 }
 function startShow() {
- const minutes=lengthMinutes();
+ const minutes=mode==="playlist"&&selected.some(id=>id!=="spotter")?estimatePlaylistMinutes():lengthMinutes();
  const plan=prepareShow(mode,selected,minutes);
  const spotEnabled=plan.some(game=>game.parallel);
  const games=plan.filter(game=>!game.parallel);
@@ -1092,10 +1166,9 @@ async function replayHost() {
  else if(phase==="final")await narrate(run.serial,...run.finalLines);
 }
 const jump = id => {const el=$(id);el.scrollIntoView({block:"start"});el.focus({preventScroll:true});};
-$("planNow").addEventListener("click",()=>jump("planner"));
 $("home").addEventListener("click",goHome);
 $("navPlan").addEventListener("click",()=>{goHome();jump("planner");});
-$("navGames").addEventListener("click",()=>{goHome();jump("gamePanel");});
+$("navGames").addEventListener("click",()=>{goHome();mode="playlist";showPlan();jump("gamePanel");});
 $("audio").addEventListener("click",()=>{
  audioEnabled=!audioEnabled;
  if(audioEnabled){
@@ -1126,7 +1199,7 @@ $("modes").addEventListener("click",e=>{
  const button=e.target.closest("[data-mode]");if(!button)return;
  mode=button.dataset.mode;
  if(mode==="single")selected=selected.slice(0,1);
- if(mode==="random")selected=[];
+ if(mode==="random"){selected=[];longerGames.clear();}
  showPlan();
 });
 $("games").addEventListener("click",e=>{
@@ -1134,8 +1207,10 @@ $("games").addEventListener("click",e=>{
  const id=button.dataset.game;
  if(mode==="random")mode="single";
  if(mode==="single")selected=[id];
- else if(selected.includes(id))selected=selected.filter(g=>g!==id);
- else selected.push(id);
+ else if(selected.includes(id)){
+  if(!DECK.get(id).parallel&&!longerGames.has(id))longerGames.add(id);
+  else{selected=selected.filter(g=>g!==id);longerGames.delete(id);}
+ }else{selected.push(id);longerGames.delete(id);}
  showPlan();
  $("games").querySelector(`[data-game="${id}"]`)?.focus({preventScroll:true});
 });

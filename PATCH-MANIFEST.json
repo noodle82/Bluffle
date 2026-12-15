@@ -1,67 +1,31 @@
 {
-  "release": 38,
-  "baseRelease": 37,
-  "existingAudioReplaced": 0,
+  "release": 39,
+  "baseRelease": 38,
+  "audioFiles": 0,
   "files": [
     {
       "path": "app.js",
       "action": "replace",
-      "bytes": 72218,
-      "sha256": "be98072fae9365b9fa4af87f21f0ba70424c475b3ac2dd8b64e1358d3b906ce0"
-    },
-    {
-      "path": "audio/music/CREDITS.md",
-      "action": "add",
-      "bytes": 2130,
-      "sha256": "1ef41e1178cedb265ec3e80b68117f02b41428883ee11202eb1ea0ef8568ebef"
-    },
-    {
-      "path": "audio/music/elevator-bossa-v1.mp3",
-      "action": "add",
-      "bytes": 481274,
-      "sha256": "40d36d50e31fe1ceae49c6d2c4b1363a93251c4f480d8f963c1dcbe631e67338"
-    },
-    {
-      "path": "audio/music/elevator-classic-v1.mp3",
-      "action": "add",
-      "bytes": 481286,
-      "sha256": "77b28771ad07984b0c303502921c6c5943b7d45ad0c3528b0016e664c0dea994"
-    },
-    {
-      "path": "audio/music/elevator-lobby-v1.mp3",
-      "action": "add",
-      "bytes": 481271,
-      "sha256": "099989b070209e96017aa5548ab8878661d644cb55a5f3d20c27ba528ef5f397"
+      "bytes": 79552,
+      "sha256": "3b1a7d3638762fc7faaac3790cd6f457e94edd8ac9439210fcab0b032a8c5afd"
     },
     {
       "path": "index.html",
       "action": "replace",
-      "bytes": 7088,
-      "sha256": "188ad5fbddde6c5c4da7d201d54321f563bdcbda969e4e541f658d463594e8b7"
+      "bytes": 7304,
+      "sha256": "4a7a5f1fcdde94b32fb60ec292543d0c0e0f3ab2d4dea17cf302df6b5074227e"
     },
     {
-      "path": "sound-check.html",
+      "path": "style.css",
       "action": "replace",
-      "bytes": 4861,
-      "sha256": "8dab335fc5c01ee98134cdb3dcca189b387b7929c5c8986a018e1db27f171eea"
-    },
-    {
-      "path": "sound-check.js",
-      "action": "replace",
-      "bytes": 4650,
-      "sha256": "837a241c8ae30dbeb7ba80e38ce589cdd28c4691790506af3b973728a7e91082"
-    },
-    {
-      "path": "soundtrack.js",
-      "action": "replace",
-      "bytes": 5133,
-      "sha256": "2bab4521427510f1c8c4e2cc8eaaed6358f95f698e27d97cec3dafd3c07ad65b"
+      "bytes": 19297,
+      "sha256": "c7511075b5fe3d439135be3ba2cb8d44aba1ee73dfa3e15ddb5c789fd8b9a542"
     },
     {
       "path": "sw.js",
       "action": "replace",
       "bytes": 4032,
-      "sha256": "c4998052c11493c776c7638e82f4cdff6d88063105b00b60397ec250258a84db"
+      "sha256": "fb0bee4cb47764fe0b320e61e1ede82c9760348f02a2f90cd9a57093f1b6a937"
     }
   ]
 }
