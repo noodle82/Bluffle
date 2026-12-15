@@ -1,9 +1,16 @@
 "use strict";
-// Bundled original thinking theme. Short rounds keep the same closing cadence.
+// Bundled elevator music. Every track shares the same four-beep ending.
 window.ScenicSoundtrack=(()=>{
- let context,active=[],job,musicLevel=.7,serial=0,lastMusicDeadline=0,musicPlayer,signalPlayer,musicPlaying=false,primed=false,lastError='';
- const url='./audio/music/thinking-theme.mp3';
- function players(){if(!musicPlayer){musicPlayer=new Audio(url);musicPlayer.preload='auto';signalPlayer=new Audio('./audio/ui/listen.wav');signalPlayer.preload='auto';}return musicPlayer;}
+ const tracks=[
+  {id:'lobby',label:'Lobby jazz · Lobby Time',url:'./audio/music/elevator-lobby-v1.mp3'},
+  {id:'bossa',label:'Bossa lounge · Bossa Antigua',url:'./audio/music/elevator-bossa-v1.mp3'},
+  {id:'classic',label:'Classic elevator · Local Forecast',url:'./audio/music/elevator-classic-v1.mp3'}
+ ];
+ let context,active=[],job,musicLevel=.35,serial=0,lastMusicDeadline=0,musicPlayer,signalPlayer,musicPlaying=false,primed=false,lastError='',trackIndex=0,lastGameTrack=-1;
+ const currentUrl=()=>tracks[trackIndex].url;
+ function players(){if(!musicPlayer){musicPlayer=new Audio(currentUrl());musicPlayer.preload='auto';signalPlayer=new Audio('./audio/ui/listen.wav');signalPlayer.preload='auto';}return musicPlayer;}
+ function setTrack(id){stop();trackIndex=Math.max(0,tracks.findIndex(track=>track.id===id));if(musicPlayer){musicPlayer.src=currentUrl();musicPlayer.load();}}
+ function nextTrack(){const choices=tracks.map((_,index)=>index).filter(index=>index!==lastGameTrack);trackIndex=choices[Math.floor(Math.random()*choices.length)];lastGameTrack=trackIndex;stop();if(musicPlayer){musicPlayer.src=currentUrl();musicPlayer.load();}return tracks[trackIndex].id;}
  function preload(){players();return Promise.resolve({duration:30});}
  function arm(){
   players();if(primed||musicPlaying)return;
@@ -24,7 +31,7 @@ window.ScenicSoundtrack=(()=>{
   oscillator.onended=()=>{active=active.filter(item=>item!==source);oscillator.disconnect();overtone.disconnect();gain.disconnect();colour.disconnect();};
  }
  function stop(){serial++;clearTimeout(job);job=null;musicPlaying=false;musicPlayer?.pause();signalPlayer?.pause();for(const item of active){try{item.oscillator.stop();item.overtone.stop();}catch{}}active=[];}
- function ending(ctx){if(Math.abs(Date.now()-lastMusicDeadline)<350)return 150;context=ctx;const now=context.currentTime+.015;note(now,293.665,.45,.055);note(now,369.994,.45,.025);note(now,440,.45,.02);return 500;}
+ function ending(ctx){if(Math.abs(Date.now()-lastMusicDeadline)<350)return 150;context=ctx;if(!context)return 0;note(context.currentTime+.015,990,.85,.055);return 900;}
  function theme(ctx){context=ctx;const now=context.currentTime+.02;[0,2,3,5].forEach((n,i)=>note(now+i*.16,phrase[n],.42,.045));return 950;}
  function countdown(ctx,deadline,isValid,onIssue=()=>{}){
   stop();context=ctx;
@@ -45,6 +52,6 @@ window.ScenicSoundtrack=(()=>{
    if(player.readyState>=1)begin();else{player.addEventListener('loadedmetadata',begin,{once:true});player.load();}
   },Math.max(0,deadline-Date.now()-30000));
  }
- function setLevel(value){const next=Number(value);musicLevel=Number.isFinite(next)?Math.max(0,Math.min(1,next)):.7;if(musicPlayer)musicPlayer.volume=musicLevel;if(!musicLevel)stop();}
- return {stop,ending,theme,countdown,setLevel,preload,arm,signal,url,status:()=>({level:musicLevel,error:lastError,playing:musicPlaying&&!musicPlayer?.paused})};
+ function setLevel(value){const next=Number(value);musicLevel=Number.isFinite(next)?Math.max(0,Math.min(1,next)):.35;if(musicPlayer)musicPlayer.volume=musicLevel;if(!musicLevel)stop();}
+ return {stop,ending,theme,countdown,setLevel,setTrack,nextTrack,tracks,preload,arm,signal,get url(){return currentUrl();},status:()=>({level:musicLevel,track:tracks[trackIndex].id,error:lastError,playing:musicPlaying&&!musicPlayer?.paused})};
 })();

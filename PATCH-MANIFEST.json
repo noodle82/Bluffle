@@ -1,84 +1,67 @@
 {
-  "release": 37,
+  "release": 38,
+  "baseRelease": 37,
+  "existingAudioReplaced": 0,
   "files": [
     {
       "path": "app.js",
       "action": "replace",
-      "bytes": 71955,
-      "sha256": "7ca644a50886b061ebbd33bd4e3838b23e88b3f3a3d2e5dae92205f6869763e1"
+      "bytes": 72218,
+      "sha256": "be98072fae9365b9fa4af87f21f0ba70424c475b3ac2dd8b64e1358d3b906ce0"
     },
     {
-      "path": "audio/host/b1b4331dcd4d970bbe45102c.mp3",
+      "path": "audio/music/CREDITS.md",
       "action": "add",
-      "bytes": 162211,
-      "sha256": "5f2df2caf18da4f22be4bd3ea039b0ef95241c1943a250e2c9e71f242d17776f"
+      "bytes": 2130,
+      "sha256": "1ef41e1178cedb265ec3e80b68117f02b41428883ee11202eb1ea0ef8568ebef"
     },
     {
-      "path": "audio/ui/listen.wav",
+      "path": "audio/music/elevator-bossa-v1.mp3",
       "action": "add",
-      "bytes": 5838,
-      "sha256": "ef088b8f6eb5fc21842ae419a52692380276bf0c7ac6d98b7356551f7af61914"
+      "bytes": 481274,
+      "sha256": "40d36d50e31fe1ceae49c6d2c4b1363a93251c4f480d8f963c1dcbe631e67338"
     },
     {
-      "path": "host-audio.js",
-      "action": "replace",
-      "bytes": 123978,
-      "sha256": "279f9cb9a8d60015e13e6b5ee0340a5310abae81ed0264e4d5691149649b58b2"
+      "path": "audio/music/elevator-classic-v1.mp3",
+      "action": "add",
+      "bytes": 481286,
+      "sha256": "77b28771ad07984b0c303502921c6c5943b7d45ad0c3528b0016e664c0dea994"
     },
     {
-      "path": "host-script.js",
-      "action": "replace",
-      "bytes": 10565,
-      "sha256": "b63fe447838da3d027d6ea525abd349621aee060baebdb3bb86b76d0596b4019"
+      "path": "audio/music/elevator-lobby-v1.mp3",
+      "action": "add",
+      "bytes": 481271,
+      "sha256": "099989b070209e96017aa5548ab8878661d644cb55a5f3d20c27ba528ef5f397"
     },
     {
       "path": "index.html",
       "action": "replace",
-      "bytes": 6727,
-      "sha256": "eec4ec2bbc0b4d64ca810ab0ae84d1c90ce86165a85961b8295d139b8a9f9d19"
-    },
-    {
-      "path": "narration.js",
-      "action": "replace",
-      "bytes": 3326,
-      "sha256": "e6bf64963d3274373c867526481412be996faa60477f048d00b03d686e6b5446"
+      "bytes": 7088,
+      "sha256": "188ad5fbddde6c5c4da7d201d54321f563bdcbda969e4e541f658d463594e8b7"
     },
     {
       "path": "sound-check.html",
       "action": "replace",
-      "bytes": 4456,
-      "sha256": "814abb4f0fef18798d9936a4e0062274a2b54739a7045310dac5f091db8ecb82"
+      "bytes": 4861,
+      "sha256": "8dab335fc5c01ee98134cdb3dcca189b387b7929c5c8986a018e1db27f171eea"
     },
     {
       "path": "sound-check.js",
       "action": "replace",
-      "bytes": 4314,
-      "sha256": "880c2ba6124cf82d5f15dd6da57425894979d0d303667a77103579126625508c"
+      "bytes": 4650,
+      "sha256": "837a241c8ae30dbeb7ba80e38ce589cdd28c4691790506af3b973728a7e91082"
     },
     {
       "path": "soundtrack.js",
       "action": "replace",
-      "bytes": 4303,
-      "sha256": "c919b80c0201ee540acbfc870d7107f80b9fdbeb7c0640903cc8338d6587ff4c"
-    },
-    {
-      "path": "speech-input.js",
-      "action": "add",
-      "bytes": 4212,
-      "sha256": "60f1ac60d8a9f3139f72f51a6e4fc1bc9f3853577324a4d6b9f13344cbcbc244"
-    },
-    {
-      "path": "style.css",
-      "action": "replace",
-      "bytes": 17465,
-      "sha256": "6b87ddc737360be8e347a73efc9389c140a5c1ec14281230e6c7590b524057da"
+      "bytes": 5133,
+      "sha256": "2bab4521427510f1c8c4e2cc8eaaed6358f95f698e27d97cec3dafd3c07ad65b"
     },
     {
       "path": "sw.js",
       "action": "replace",
-      "bytes": 3924,
-      "sha256": "0fd2182807cc301a84c2209fe5c2dd9d6bf9442885f7c2533853aed183333165"
+      "bytes": 4032,
+      "sha256": "c4998052c11493c776c7638e82f4cdff6d88063105b00b60397ec250258a84db"
     }
-  ],
-  "existingAudioReplaced": 0
+  ]
 }

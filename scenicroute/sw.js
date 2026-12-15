@@ -1,13 +1,13 @@
 importScripts('./local-sounds.js','./host-audio.js');
 const scopePath=new URL(self.registration.scope).pathname;
 const cachePrefix="scenic-route@"+scopePath+"@";
-const cacheName = cachePrefix+"37-"+(globalThis.SCENIC_HOST_AUDIO?.revision||'draft');
-const appFiles = ["./","./index.html","./app.js?v=37","./games.js?v=27","./recordings.js?v=37","./host-script.js?v=37","./host-audio.js?v=37","./narration.js?v=37","./spotter-art.js?v=37","./soundtrack.js?v=37","./silence.wav","./style.css?v=37","./hero.webp","./mini-profile.webp","./route-yellow-192.png","./route-yellow-512.png","./manifest.webmanifest?v=19"];
+const cacheName = cachePrefix+"38-"+(globalThis.SCENIC_HOST_AUDIO?.revision||'draft');
+const appFiles = ["./","./index.html","./app.js?v=38","./games.js?v=27","./recordings.js?v=37","./host-script.js?v=37","./host-audio.js?v=37","./narration.js?v=37","./spotter-art.js?v=37","./soundtrack.js?v=38","./silence.wav","./style.css?v=37","./hero.webp","./mini-profile.webp","./route-yellow-192.png","./route-yellow-512.png","./manifest.webmanifest?v=19"];
 const artwork=["noise","animal","defend","shout","trivia","threes","debate","wrong","spotter","tennis","match","clues","closest","story","adventure","finale","medal","break"];
 appFiles.push('./local-sounds.js',...globalThis.SCENIC_LOCAL_SOUNDS,...Object.values(globalThis.SCENIC_HOST_AUDIO?.assets||{}),...Object.values(globalThis.SCENIC_HOST_AUDIO?.voicePacks||{}).flatMap(pack=>Object.values(pack.assets||{})));
-appFiles.push('./audio/music/thinking-theme.mp3');
+appFiles.push('./audio/music/elevator-lobby-v1.mp3','./audio/music/elevator-bossa-v1.mp3','./audio/music/elevator-classic-v1.mp3','./audio/music/CREDITS.md');
 appFiles.push('./audio/ui/listen.wav','./speech-input.js?v=37');
-appFiles.push('./sound-check.html','./sound-check.js?v=37','./recordings.js?v=36','./spotter-art.js?v=36','./questions.html','./questions.js?v=36','./questions.css?v=36','./question-bank.json');
+appFiles.push('./sound-check.html','./sound-check.js?v=38','./recordings.js?v=36','./spotter-art.js?v=36','./questions.html','./questions.js?v=36','./questions.css?v=36','./question-bank.json');
 appFiles.push(...artwork.map(name=>`./art/${name}.webp`));
 async function installFiles(){
  const cache=await caches.open(cacheName),files=[...new Set(appFiles)],media=files.filter(file=>/\.(mp3|wav)$/.test(file));

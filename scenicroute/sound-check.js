@@ -22,6 +22,10 @@
  }
  const clock=document.getElementById('clock'),progress=document.getElementById('progress'),status=document.getElementById('themeStatus');
  let context,interval,serial=0;
+ const themeTrack=document.getElementById('themeTrack'),fullTheme=document.getElementById('fullTheme');
+ themeTrack.innerHTML=ScenicSoundtrack.tracks.map(track=>`<option value="${track.id}">${track.label}</option>`).join('');
+ ScenicSoundtrack.setTrack(themeTrack.value);fullTheme.volume=.35;
+ themeTrack.addEventListener('change',()=>{stopTimer();stopOthers();ScenicSoundtrack.setTrack(themeTrack.value);fullTheme.src=ScenicSoundtrack.url;status.textContent='Press a timer button to hear this track with the finishing cue.';});
  function stopOthers(except){document.querySelectorAll('audio').forEach(audio=>{if(audio!==except)audio.pause();});}
  function stopTimer(){serial++;clearInterval(interval);ScenicSoundtrack.stop();document.querySelectorAll('[data-seconds]').forEach(b=>b.setAttribute('aria-pressed','false'));clock.textContent='Ready';progress.value=0;}
  document.getElementById('fullTheme').addEventListener('play',event=>{stopTimer();stopOthers(event.target);});
@@ -29,11 +33,10 @@
  document.querySelectorAll('[data-seconds]').forEach(button=>button.addEventListener('click',async()=>{
   stopTimer();stopOthers();const current=serial;
   ScenicSoundtrack.arm();
-  const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx){status.textContent='Use the audio player above in this browser.';return;}
-  context ||= new Ctx();await context.resume();const buffer=await ScenicSoundtrack.preload(context);
+  const buffer=await ScenicSoundtrack.preload();
   if(current!==serial)return;if(!buffer){status.textContent='The tune could not load. Refresh and try again.';return;}
   const seconds=Number(button.dataset.seconds),deadline=Date.now()+seconds*1000;progress.max=seconds;
-  button.setAttribute('aria-pressed','true');ScenicSoundtrack.setLevel(.7);ScenicSoundtrack.countdown(context,deadline,()=>current===serial);
+  button.setAttribute('aria-pressed','true');ScenicSoundtrack.setLevel(.35);ScenicSoundtrack.countdown(context,deadline,()=>current===serial);
   status.textContent='Listen for the shared ending.';
   const update=()=>{const left=Math.max(0,(deadline-Date.now())/1000);clock.textContent=Math.ceil(left)+'s';progress.value=left;if(!left){clearInterval(interval);status.textContent='Time’s up.';button.setAttribute('aria-pressed','false');}};
   interval=setInterval(update,50);update();

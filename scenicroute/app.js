@@ -23,7 +23,7 @@ let players = prefs.players, mode = "random", selected = [];
 const playerAges=new Map(Object.entries(prefs.ages).filter(([,age])=>parseAge(age)!==undefined).map(([key,age])=>[key,parseAge(age)]));
 let run = null, timer = null, clockTimer = null, phaseSerial = 0, recognition = null, recognitionTimer = null, audioContext, speechToken = 0;
 let audioEnabled = prefs.audio, requestVoice = prefs.voice, hostVoice = prefs.hostVoice || "";
-let musicLevel=typeof prefs.musicLevel==="number"?prefs.musicLevel:.7;
+let musicLevel=typeof prefs.musicLevel==="number"?prefs.musicLevel:.35;
 const allHostPacks=window.SCENIC_HOST_AUDIO?.voicePacks||{};
 const testingHost=window.SCENIC_HOST_AUDIO?.testingVoiceId;
 const hostPacks=testingHost&&allHostPacks[testingHost]?{[testingHost]:allHostPacks[testingHost]}:allHostPacks;
@@ -52,12 +52,12 @@ function parseAge(value) {
 function readPrefs() {
  try {
   const p=JSON.parse(localStorage.getItem("scenic-prefs")||"null");
-  if (p && Array.isArray(p.players)) return {players:p.players.filter(x=>typeof x==="string").slice(0,8),ages:p.ages&&typeof p.ages==="object"&&!Array.isArray(p.ages)?p.ages:{},audio:p.audio!==false,voice:p.scoreMode!=="manual",hostVoice:typeof p.hostVoice==="string"?p.hostVoice:"",musicLevel:typeof p.musicLevel==="number"?Math.max(0,Math.min(1,p.musicLevel)):.7,recordedHost:typeof p.recordedHost==="string"?p.recordedHost:""};
+  if (p && Array.isArray(p.players)) return {players:p.players.filter(x=>typeof x==="string").slice(0,8),ages:p.ages&&typeof p.ages==="object"&&!Array.isArray(p.ages)?p.ages:{},audio:p.audio!==false,voice:p.scoreMode!=="manual",hostVoice:typeof p.hostVoice==="string"?p.hostVoice:"",musicLevel:typeof p.musicLevel==="number"?(p.musicSettingsVersion!==2&&p.musicLevel===.7?.35:Math.max(0,Math.min(1,p.musicLevel))):.35,recordedHost:typeof p.recordedHost==="string"?p.recordedHost:""};
  } catch {}
  return {players:["Mum","Dad"],ages:{},audio:true,voice:true,auto:true};
 }
 function savePrefs() {
- try { localStorage.setItem("scenic-prefs",JSON.stringify({players,ages:Object.fromEntries(playerAges),audio:audioEnabled,scoreMode:requestVoice?"voice":"manual",hostVoice,musicLevel,recordedHost})); } catch {}
+ try { localStorage.setItem("scenic-prefs",JSON.stringify({players,ages:Object.fromEntries(playerAges),audio:audioEnabled,scoreMode:requestVoice?"voice":"manual",hostVoice,musicLevel,musicSettingsVersion:2,recordedHost})); } catch {}
 }
 function gameArtwork(id,className) {
  const memory=id==="memory";
@@ -571,7 +571,9 @@ async function prepareNameAudio(){
  run.started=Date.now();run.spotEndsAt=run.started+run.minutes*60000;
  if(run.spotOnly)watchSpotter();else launchRound(true);
 }
+function selectGameMusic(){const game=run.spotOnly?"spotter":run.ri;if(run.musicRound!==game){ScenicSoundtrack.nextTrack();run.musicRound=game;}}
 async function launchRound(first=false) {
+ selectGameMusic();
  run.introReady=false;
  run.rallyStarter=Math.floor(Math.random()*run.names.length);
  const serial=transition("intro");
@@ -682,6 +684,7 @@ function continueShow() {
  prompt(isPitchGame()?"":hostLine(run.ci===current().cards.length-1?"last":"bridge"));
 }
 async function watchSpotter() {
+ selectGameMusic();
  if(!spotTripRemaining()){finish();return;}
  const serial=transition("spotWatch");
  if(!await narrate(serial,run.spotRules?'':HOST_PAUSE_HELP,run.spotRules?"":current().game.intro,spotAnnouncement()))return;
@@ -1187,7 +1190,7 @@ $("learnName").addEventListener('click',()=>{
  if(ScenicSpeech.matchOne(transcript,players.filter(n=>n!==target),false,namePronunciations)!==null){$("micHint").textContent='That pronunciation already matches another player. Try a distinct nickname.';return;}
  const key=ScenicSpeech.normal(target);namePronunciations[key]=[...new Set([...(namePronunciations[key]||[]),transcript])].slice(-6);localStorage.setItem('scenic-name-pronunciations',JSON.stringify(namePronunciations));$("learnName").hidden=true;$("micHint").textContent='Pronunciation saved for '+target+'. Test it again to check.';
 });
-$("testMusic").addEventListener('click',()=>{cancelAudio();unlockHost();if(!musicLevel){musicLevel=.7;$("musicLevel").value='70';ScenicSoundtrack.setLevel(musicLevel);savePrefs();}$("musicHint").textContent='Listen for the music, two short beeps and one longer beep.';ScenicSoundtrack.countdown(audioContext,Date.now()+6000,()=>!run,message=>{$("musicHint").textContent=message;});});
+$("testMusic").addEventListener('click',()=>{cancelAudio();unlockHost();if(!musicLevel){musicLevel=.35;$("musicLevel").value='35';ScenicSoundtrack.setLevel(musicLevel);savePrefs();}$("musicHint").textContent='Listen for three short beeps, then a longer, higher beep.';ScenicSoundtrack.countdown(audioContext,Date.now()+6000,()=>!run,message=>{$("musicHint").textContent=message;});});
 $("autoplay").checked=true;
 $("autoVoice").addEventListener("change",()=>{requestVoice=$("autoVoice").checked;savePrefs();if(!requestVoice)stopRecognition();$("micHint").textContent=requestVoice?"Test voice scoring before you set off.":"Manual scoring selected.";});
 $("start").addEventListener("click",startShow);
