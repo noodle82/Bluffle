@@ -1,0 +1,84 @@
+{
+  "release": 37,
+  "files": [
+    {
+      "path": "app.js",
+      "action": "replace",
+      "bytes": 71955,
+      "sha256": "7ca644a50886b061ebbd33bd4e3838b23e88b3f3a3d2e5dae92205f6869763e1"
+    },
+    {
+      "path": "audio/host/b1b4331dcd4d970bbe45102c.mp3",
+      "action": "add",
+      "bytes": 162211,
+      "sha256": "5f2df2caf18da4f22be4bd3ea039b0ef95241c1943a250e2c9e71f242d17776f"
+    },
+    {
+      "path": "audio/ui/listen.wav",
+      "action": "add",
+      "bytes": 5838,
+      "sha256": "ef088b8f6eb5fc21842ae419a52692380276bf0c7ac6d98b7356551f7af61914"
+    },
+    {
+      "path": "host-audio.js",
+      "action": "replace",
+      "bytes": 123978,
+      "sha256": "279f9cb9a8d60015e13e6b5ee0340a5310abae81ed0264e4d5691149649b58b2"
+    },
+    {
+      "path": "host-script.js",
+      "action": "replace",
+      "bytes": 10565,
+      "sha256": "b63fe447838da3d027d6ea525abd349621aee060baebdb3bb86b76d0596b4019"
+    },
+    {
+      "path": "index.html",
+      "action": "replace",
+      "bytes": 6727,
+      "sha256": "eec4ec2bbc0b4d64ca810ab0ae84d1c90ce86165a85961b8295d139b8a9f9d19"
+    },
+    {
+      "path": "narration.js",
+      "action": "replace",
+      "bytes": 3326,
+      "sha256": "e6bf64963d3274373c867526481412be996faa60477f048d00b03d686e6b5446"
+    },
+    {
+      "path": "sound-check.html",
+      "action": "replace",
+      "bytes": 4456,
+      "sha256": "814abb4f0fef18798d9936a4e0062274a2b54739a7045310dac5f091db8ecb82"
+    },
+    {
+      "path": "sound-check.js",
+      "action": "replace",
+      "bytes": 4314,
+      "sha256": "880c2ba6124cf82d5f15dd6da57425894979d0d303667a77103579126625508c"
+    },
+    {
+      "path": "soundtrack.js",
+      "action": "replace",
+      "bytes": 4303,
+      "sha256": "c919b80c0201ee540acbfc870d7107f80b9fdbeb7c0640903cc8338d6587ff4c"
+    },
+    {
+      "path": "speech-input.js",
+      "action": "add",
+      "bytes": 4212,
+      "sha256": "60f1ac60d8a9f3139f72f51a6e4fc1bc9f3853577324a4d6b9f13344cbcbc244"
+    },
+    {
+      "path": "style.css",
+      "action": "replace",
+      "bytes": 17465,
+      "sha256": "6b87ddc737360be8e347a73efc9389c140a5c1ec14281230e6c7590b524057da"
+    },
+    {
+      "path": "sw.js",
+      "action": "replace",
+      "bytes": 3924,
+      "sha256": "0fd2182807cc301a84c2209fe5c2dd9d6bf9442885f7c2533853aed183333165"
+    }
+  ],
+  "existingAudioReplaced": 0
+}

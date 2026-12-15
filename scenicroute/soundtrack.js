@@ -1,13 +1,16 @@
 "use strict";
 // Bundled original thinking theme. Short rounds keep the same closing cadence.
 window.ScenicSoundtrack=(()=>{
- let context,active=[],job,musicLevel=.7,musicSource,musicGain,serial=0,lastMusicDeadline=0;
- const url='./audio/music/thinking-theme.mp3',buffers=new WeakMap();
- function preload(ctx){
-  if(!ctx?.decodeAudioData)return Promise.resolve(null);
-  if(!buffers.has(ctx))buffers.set(ctx,fetch(url).then(response=>{if(!response.ok)throw Error('Music unavailable');return response.arrayBuffer();}).then(bytes=>ctx.decodeAudioData(bytes)).catch(()=>{buffers.delete(ctx);return null;}));
-  return buffers.get(ctx);
+ let context,active=[],job,musicLevel=.7,serial=0,lastMusicDeadline=0,musicPlayer,signalPlayer,musicPlaying=false,primed=false,lastError='';
+ const url='./audio/music/thinking-theme.mp3';
+ function players(){if(!musicPlayer){musicPlayer=new Audio(url);musicPlayer.preload='auto';signalPlayer=new Audio('./audio/ui/listen.wav');signalPlayer.preload='auto';}return musicPlayer;}
+ function preload(){players();return Promise.resolve({duration:30});}
+ function arm(){
+  players();if(primed||musicPlaying)return;
+  // Use the same media-element path as Joe, including on an iPhone in silent mode.
+  for(const player of [musicPlayer,signalPlayer]){player.muted=true;try{player.play().then(()=>{primed=true;if(player!==musicPlayer||!musicPlaying){player.pause();try{player.currentTime=0;}catch{}}player.muted=false;}).catch(()=>{player.muted=false;});}catch{player.muted=false;}}
  }
+ function signal(){players();signalPlayer.muted=false;signalPlayer.volume=.65;try{signalPlayer.currentTime=0;signalPlayer.play().catch(()=>{});}catch{}return 240;}
  const phrase=[293.665,369.994,440,329.628,369.994,293.665,246.942,293.665];
  function note(at,frequency,duration,level=.035){
   if(!context||musicLevel===0)return;
@@ -20,28 +23,28 @@ window.ScenicSoundtrack=(()=>{
   const source={oscillator,overtone,gain,colour};active.push(source);
   oscillator.onended=()=>{active=active.filter(item=>item!==source);oscillator.disconnect();overtone.disconnect();gain.disconnect();colour.disconnect();};
  }
- function stop(){serial++;clearTimeout(job);job=null;try{musicSource?.stop();}catch{}musicSource=null;musicGain?.disconnect();musicGain=null;for(const item of active){try{item.oscillator.stop();item.overtone.stop();}catch{}}active=[];}
+ function stop(){serial++;clearTimeout(job);job=null;musicPlaying=false;musicPlayer?.pause();signalPlayer?.pause();for(const item of active){try{item.oscillator.stop();item.overtone.stop();}catch{}}active=[];}
  function ending(ctx){if(Math.abs(Date.now()-lastMusicDeadline)<350)return 150;context=ctx;const now=context.currentTime+.015;note(now,293.665,.45,.055);note(now,369.994,.45,.025);note(now,440,.45,.02);return 500;}
  function theme(ctx){context=ctx;const now=context.currentTime+.02;[0,2,3,5].forEach((n,i)=>note(now+i*.16,phrase[n],.42,.045));return 950;}
- function countdown(ctx,deadline,isValid){
+ function countdown(ctx,deadline,isValid,onIssue=()=>{}){
   stop();context=ctx;
-  const current=serial;
-  // Decode during the host's introduction, then align the recording's end to zero.
-  // For 10/15-second questions we enter later in the same tune, without speeding it up.
-  const ready=preload(ctx);
-  job=setTimeout(async()=>{
-   const buffer=await ready;
-   if(!buffer||current!==serial||!isValid()||!musicLevel)return;
+  const current=serial,player=players();lastError='';
+  job=setTimeout(()=>{
+   if(current!==serial||!isValid()||!musicLevel)return;
    const remaining=(deadline-Date.now())/1000;
    if(remaining<=.08)return;
-   const end=Math.min(30,buffer.duration),duration=Math.min(end,remaining),offset=end-duration;
-   const source=ctx.createBufferSource(),gain=ctx.createGain(),now=ctx.currentTime;
-   source.buffer=buffer;gain.gain.setValueAtTime(0,now);gain.gain.linearRampToValueAtTime(musicLevel,now+.08);
-   source.connect(gain).connect(ctx.destination);musicSource=source;musicGain=gain;lastMusicDeadline=deadline;
-   source.onended=()=>{source.disconnect();gain.disconnect();if(musicSource===source){musicSource=null;musicGain=null;}};
-   source.start(now,offset,duration);
+   const failed=()=>{if(current!==serial)return;lastError='Music could not start. Tap Test music in setup to enable playback.';onIssue(lastError);};
+   const align=()=>{if(current!==serial||!isValid())return;const end=Math.min(30,Number.isFinite(player.duration)?player.duration:30),target=Math.max(0,end-(deadline-Date.now())/1000);if(Math.abs(player.currentTime-target)>.15)try{player.currentTime=target;}catch{}};
+   const begin=()=>{
+    if(current!==serial||!isValid())return;
+    align();player.muted=false;player.volume=musicLevel;musicPlaying=true;
+    player.onplaying=()=>{if(current===serial){align();lastMusicDeadline=deadline;lastError='';}};
+    player.onerror=failed;
+    player.play().catch(failed);
+   };
+   if(player.readyState>=1)begin();else{player.addEventListener('loadedmetadata',begin,{once:true});player.load();}
   },Math.max(0,deadline-Date.now()-30000));
  }
- function setLevel(value){const next=Number(value);musicLevel=Number.isFinite(next)?Math.max(0,Math.min(1,next)):.7;if(!musicLevel)stop();else if(musicGain&&context)musicGain.gain.setTargetAtTime(musicLevel,context.currentTime,.04);}
- return {stop,ending,theme,countdown,setLevel,preload,url};
+ function setLevel(value){const next=Number(value);musicLevel=Number.isFinite(next)?Math.max(0,Math.min(1,next)):.7;if(musicPlayer)musicPlayer.volume=musicLevel;if(!musicLevel)stop();}
+ return {stop,ending,theme,countdown,setLevel,preload,arm,signal,url,status:()=>({level:musicLevel,error:lastError,playing:musicPlaying&&!musicPlayer?.paused})};
 })();

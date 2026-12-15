@@ -714,7 +714,8 @@ globalThis.SCENIC_HOST_AUDIO = {
     "sheep in a field": "./audio/host/9ebbb5d37b05e1325765f6d5.mp3",
     "an emergency vehicle": "./audio/host/2245e2af3292c741032a722f.mp3",
     "a car wash": "./audio/host/cbd34c52c457e0445f3d21b3.mp3",
-    "a convertible": "./audio/host/b032ab1145fae18359cb6f55.mp3"
+    "a convertible": "./audio/host/b032ab1145fae18359cb6f55.mp3",
+    "need a breather when i'm listening say pause or tap the little pause button at any time tap it again when you're ready to carry on": "./audio/host/b1b4331dcd4d970bbe45102c.mp3"
   },
   "defaultVoiceId": "0lp4RIz96WD1RUtvEu3Q",
   "voicePacks": {
@@ -1479,10 +1480,11 @@ globalThis.SCENIC_HOST_AUDIO = {
         "sheep in a field": "./audio/host/9ebbb5d37b05e1325765f6d5.mp3",
         "an emergency vehicle": "./audio/host/2245e2af3292c741032a722f.mp3",
         "a car wash": "./audio/host/cbd34c52c457e0445f3d21b3.mp3",
-        "a convertible": "./audio/host/b032ab1145fae18359cb6f55.mp3"
+        "a convertible": "./audio/host/b032ab1145fae18359cb6f55.mp3",
+        "need a breather when i'm listening say pause or tap the little pause button at any time tap it again when you're ready to carry on": "./audio/host/b1b4331dcd4d970bbe45102c.mp3"
       }
     }
   },
-  "revision": 1797344701321,
+  "revision": 1797351976159,
   "testingVoiceId": "0lp4RIz96WD1RUtvEu3Q"
 };

@@ -54,7 +54,8 @@ function hostLine(group){
  if(!bag?.length){bag=shuffle(HOST_SCRIPT[group]||[]);hostBags.set(group,bag);}
  return bag.pop()||"";
 }
-const HOST_FIXED=[
+const HOST_PAUSE_HELP="Need a breather? When I’m listening, say pause, or tap the little pause button at any time. Tap it again when you’re ready to carry on.";
+const HOST_FIXED=[HOST_PAUSE_HELP,
  "First up,","Well done,","One point to","One point each to","One point each.","One point.","points.","point.","and","with","each.","In","place,","Tied for","Joint first,","And in first place,",
  "First","Second","Third","Fourth","Fifth","Sixth","Seventh","Eighth","Zero","One","Two","Three","Four","Five","Six","Seven","Eight","Nine","Ten",
  "You’re up first. Defend this.","You’re up next. Defend this.","You’re up first. Go!","Did","get all three?","get it right?",

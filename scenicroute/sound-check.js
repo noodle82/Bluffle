@@ -28,6 +28,7 @@
  document.getElementById('stopTheme').addEventListener('click',()=>{stopTimer();stopOthers();status.textContent='Stopped.';});
  document.querySelectorAll('[data-seconds]').forEach(button=>button.addEventListener('click',async()=>{
   stopTimer();stopOthers();const current=serial;
+  ScenicSoundtrack.arm();
   const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx){status.textContent='Use the audio player above in this browser.';return;}
   context ||= new Ctx();await context.resume();const buffer=await ScenicSoundtrack.preload(context);
   if(current!==serial)return;if(!buffer){status.textContent='The tune could not load. Refresh and try again.';return;}

@@ -92,3 +92,4 @@ body.playing>.top,body.playing>footer{display:none}
 .stage-bottom .icon-control:hover,.stage-bottom .icon-control[aria-expanded=true]{filter:brightness(1.08);outline:2px solid #fff;outline-offset:2px}
 .stage-bottom .icon-control:active{transform:translateY(2px);box-shadow:0 2px 0 #1d123c}
 @media(max-height:420px){.stage-bottom{padding:3px 0}.stage-bottom .icon-control{height:44px;padding:7px}.stage-bottom [data-action=pause]{height:48px}}
+.play-mic-status{font-size:12px!important;min-height:0;margin:0!important;color:#b6f2d7!important}.play-mic-status:empty{display:none}.mic-check{display:flex;gap:8px;flex-wrap:wrap}.mic-check select{max-width:100%;min-height:44px;border-radius:10px}.mic-check p{flex-basis:100%}

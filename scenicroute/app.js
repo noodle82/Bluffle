@@ -32,6 +32,8 @@ applyRecordedHost(recordedHost);
 ScenicSoundtrack.setLevel(musicLevel);
 let soundSources = [], settleSpeech, hostIssue=false, failedVoice="";
 let clipPlayer, clipCancel, clipSequence=0;
+let recognitionListening=false,lastSpeechError='',micPermissionReady=false,speechPrimed=false,pendingPronunciation=null;
+const namePronunciations=(()=>{try{const value=JSON.parse(localStorage.getItem('scenic-name-pronunciations')||'{}');return value&&typeof value==='object'&&!Array.isArray(value)?value:{};}catch{return {};}})();
 const escapeHtml = value => String(value).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
 const cleanName = value => value.normalize("NFKD").replace(/\p{M}/gu,"").toLowerCase().replace(/[^\p{L}\p{N}]+/gu," ").trim();
 const fmt = sec => `${Math.floor(sec/60)}:${String(sec%60).padStart(2,"0")}`;
@@ -98,6 +100,7 @@ function updateTripSummary() {
  $("startError").textContent="";
 }
 function showPlayers() {
+ const testing=$("nameToTest").value;$("nameToTest").innerHTML=players.map(name=>`<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`).join('');if(players.includes(testing))$("nameToTest").value=testing;
  $("players").innerHTML=players.map((p,i)=>`<div class="player"><span class="player-dot" style="background:${colors[i]}"></span><span class="player-label">${escapeHtml(p)}</span><input class="age-input" data-age="${i}" type="number" min="0" max="120" step="1" inputmode="numeric" placeholder="Age" value="${playerAges.get(cleanName(p))??""}" aria-label="${escapeHtml(p)}’s age"><button class="remove" data-remove="${i}" aria-label="Remove ${escapeHtml(p)}">×</button></div>`).join("");
  savePrefs(); showPlan();
 }
@@ -170,7 +173,7 @@ function speakLine(text,voice) {
  });
 }
 async function say(text,{force=false}={}) {
- if(!force&&!audioEnabled)return;
+ if(!force&&!audioEnabled)return true;
  const voices=britishVoices();
  const selectedVoice=voices.find(voice=>voice.voiceURI===hostVoice)||voices[0];
  const preferred=selectedVoice?.voiceURI===failedVoice?undefined:selectedVoice;
@@ -181,8 +184,9 @@ async function say(text,{force=false}={}) {
   if(!ok&&preferred&&token===speechToken){failedVoice=preferred.voiceURI;ok=await speakLine(line);}
   return ok;
  };
- const played=window.ScenicNarration?await ScenicNarration.speak(text,fallback):await fallback(text);
+ const played=window.ScenicNarration?await ScenicNarration.speak(text,fallback,{names:run?.names||players,onNameIssue:name=>{announce(`Name audio could not play for ${name}. Please retry.`);}}):await fallback(text);
  if(token===speechToken)updateHostStatus(!played);
+ return played;
 }
 function unlockAudio() {
  const Ctx=window.AudioContext||window.webkitAudioContext;
@@ -195,8 +199,10 @@ function unlockAudio() {
 }
 function unlockHost() {
  unlockAudio();
+ window.ScenicSoundtrack?.arm();
  window.ScenicNarration?.arm();
  try{speech?.resume();}catch{}
+ if(!speechPrimed&&speech&&window.SpeechSynthesisUtterance){try{const ready=new SpeechSynthesisUtterance('Ready.');ready.volume=0;ready.onstart=()=>{speechPrimed=true;};speech.speak(ready);}catch{}}
 }
 function tone(at,f,seconds,volume=.12,type="sine",end=f) {
  if(!audioContext) return;
@@ -208,7 +214,9 @@ function tone(at,f,seconds,volume=.12,type="sine",end=f) {
  soundSources.push(osc);osc.onended=()=>{soundSources=soundSources.filter(s=>s!==osc);osc.disconnect();gain.disconnect();};
 }
 function playSound(name,force=false) {
- if((!audioEnabled&&!force)||!audioContext) return 0;
+ if(!audioEnabled&&!force)return 0;
+ if(name==="beep")return ScenicSoundtrack.signal();
+ if(!audioContext)return 0;
  const start=audioContext.currentTime+.035;
  if(name==="theme"){
   return ScenicSoundtrack.theme(audioContext);
@@ -298,7 +306,7 @@ function hold(ms) { return new Promise(resolve=>setTimeout(resolve,ms)); }
 async function narrate(serial,...lines) {
  for(const line of lines) {
   if(!valid(serial))return false;
-  if(line?.trim())await say(line);
+  if(line?.trim()&&await say(line)===false)return false;
  }
  return valid(serial);
 }
@@ -325,8 +333,7 @@ function startClock(serial,deadline,seconds) {
  stopClock();
  if(!audioEnabled||run.phase!=="prompt"||["tennis","story","finale","match"].includes(current().game.id)||run.clues)return;
  unlockAudio();
- if(!audioContext)return;
- ScenicSoundtrack.countdown(audioContext,deadline,()=>valid(serial)&&run.deadline===deadline&&audioEnabled);
+ ScenicSoundtrack.countdown(audioContext,deadline,()=>valid(serial)&&run.deadline===deadline&&audioEnabled,message=>{voiceMessage(message);});
 }
 function timerFor(seconds,callback) {
  if(!run)return;
@@ -343,7 +350,7 @@ function timerFor(seconds,callback) {
  const interval=setInterval(update,100);timer=interval;update();
  if(valid(serial)&&run.deadline===deadline){
   startClock(serial,deadline,seconds);
-  if(["prompt","answer"].includes(run.phase))listenForPlayCommand(serial);
+  if(["prompt","answer","spotWatch"].includes(run.phase))listenForPlayCommand(serial);
  }
 }
 function scoreList() {
@@ -421,7 +428,11 @@ function paint() {
  const timerText=()=>`<div class="timer" id="timer" aria-label="Time remaining">${run.phase==="prompt"&&!run.deadline?"":fmt(run.remaining)}</div>`;
  const promptTimer=()=>run.promptReading?'<p class="listening-label">Listen to the host</p>':timerText();
  let title = r.game.name, intro=r.game.intro, artwork=r.game.art||r.game.id, content="", label=`ROUND ${run.ri+1} OF ${run.rounds.length}${r.game.forFun?" · JUST FOR FUN":""}`;
- if(run.phase==="intro"){
+ if(run.phase==="prepare"){
+  label="MEET THE PLAYERS";title=run.nameAudioError?`Let’s check ${run.nameAudioError}`:"Checking everyone’s name";
+  intro=run.nameAudioError?"Name audio did not play. Retry it, or return to the players to check pronunciation.":`Listen for ${run.preparingName||run.names[0]}.`;
+  content=actions(run.nameAudioError?button("Retry name audio","retryAudio",true):"",button("Back to players","home"));
+ } else if(run.phase==="intro"){
   content=run.introReady?actions(button("Start round","begin",true)):'<p class="listening-label">Listen to the rules</p>';
  } else if(run.phase==="prompt"){
   title=playerPrompt(c.q);
@@ -490,13 +501,14 @@ function paint() {
  const repeatControl=final?"":iconButton("Repeat host","repeat","repeat");
  const skipControl=final||run.spotOnly?"":iconButton("Skip round","skipRound","skip");
  const panel=run.panel==="scores"?scoreBoard()+missedPointControl():run.panel==="spot"?spotPanel():
-  run.panel==="tools"?actions(button(audioEnabled?"Mute host":"Turn host on","toggleAudio"),button("End games","end")):"";
+  run.panel==="tools"?actions(button(audioEnabled?"Mute host":"Turn host on","toggleAudio"),button("Retry voice controls","retryVoice"),button("End games","end")):"";
  $("stage").innerHTML=`<div class="screen${run.phase==="score"?" scoring-screen":""}" tabindex="-1">
  <div class="stage-top"><strong>${final?"Finish line":run.spotOnly?"Spotter Challenge":escapeHtml(r.game.name)}</strong>${!audioEnabled?button("Host muted","toggleAudio"):""}<button id="hostStatus" class="outline" data-action="retryAudio"${!audioEnabled||!hostIssue?" hidden":""}>Retry host audio</button>${options}</div>
  <div class="screen-content">${!["prompt","score"].includes(run.phase)?artwork==="spotter"&&run.spotEnabled?ScenicSpotterArt.render(activeSpot(),"screen-art"):gameArtwork(artwork,"screen-art"):""}<p class="eyebrow">${label}</p><h1>${escapeHtml(title)}</h1>${intro?`<p>${escapeHtml(intro)}</p>`:""}${content}</div>
- <div class="stage-bottom" role="group" aria-label="Play controls">${spotButton}${repeatControl}${pauseControl}${skipControl}${scoreControl}</div>
+ <p id="playMicStatus" class="play-mic-status" role="status"></p><div class="stage-bottom" role="group" aria-label="Play controls">${spotButton}${repeatControl}${pauseControl}${skipControl}${scoreControl}</div>
  ${run.panel?`<aside class="stage-panel" aria-label="${run.panel}"><div class="stage-panel-top"><h2>${run.panel==="scores"?"Scores":run.panel==="spot"?"Spotter":"Options"}</h2>${button("Close","closePanel")}</div><div class="stage-panel-content">${panel}</div></aside>`:""}</div>`;
 
+ updateListeningIndicator();
  if(run.paused||run.promptReading||run.scoreReading&&run.phase==="score"){
   const blocked=run.paused?["repeat","skipRound"]:run.promptReading?["clue","reveal"]:["turnYes","turnNo","skipPoint","matchDone"];
   $("stage").querySelectorAll("[data-action]").forEach(el=>{if(blocked.includes(el.dataset.action)||((run.paused||run.scoreReading&&run.phase==="score")&&/^(point|matchPick|found|missed)[0-7]$/.test(el.dataset.action)))el.disabled=true;});
@@ -549,8 +561,15 @@ function startShow() {
  const started=Date.now();
  run={mode,minutes,names:[...players],scores:players.map(()=>0),awards:[],rounds:buildRounds(spotOnly?plan:games,mode),ri:0,ci:0,serial:0,phase:"intro",clues:0,auto:$("autoplay").checked,started,paused:false,voiceStatus:"",chapterDone:new Set(),voiceBlocked:false,spotEnabled,spotOnly,spotEndsAt:started+minutes*60000,spots:spotEnabled?[spotTargets[0],...shuffle(spotTargets.slice(1))]:[],spotIndex:0,spotCheckAt:started,panel:null,matchPicks:new Set(),spotNotice:spotEnabled?`Spotter challenge! First to spot ${spotTargets[0]} gets five points. Keep looking while we play.`:""};
  document.body.classList.add("playing");$("setup").hidden=true;$("stage").hidden=false;window.scrollTo(0,0);
- if(spotOnly)watchSpotter();
- else launchRound(true);
+ prepareNameAudio();
+}
+async function prepareNameAudio(){
+ const serial=transition('prepare');run.nameAudioError='';
+ unlockHost();
+ if(audioEnabled)for(const name of run.names){run.preparingName=name;paint();if(!await narrate(serial,name)){if(valid(serial)){run.nameAudioError=name;paint();}return;}}
+ if(!valid(serial))return;
+ run.started=Date.now();run.spotEndsAt=run.started+run.minutes*60000;
+ if(run.spotOnly)watchSpotter();else launchRound(true);
 }
 async function launchRound(first=false) {
  run.introReady=false;
@@ -558,7 +577,7 @@ async function launchRound(first=false) {
  const serial=transition("intro");
  if(first&&!run.welcomed){
   const welcome=hostLine("welcome");
-  if(!await narrate(serial,welcome))return;
+  if(!await narrate(serial,welcome,HOST_PAUSE_HELP))return;
   run.welcomed=true;
   await hold(playSound("theme"));
   if(!valid(serial))return;
@@ -627,7 +646,7 @@ function reveal(result="") {
 }
 async function finishTogether(answer) {
  const serial=transition("answer");
- await say(answer);
+ if(!await narrate(serial,answer))return;
  if(valid(serial)&&run.auto)timerFor(3,advanceChallenge);
 }
 function scorePlayer(index) {
@@ -665,7 +684,7 @@ function continueShow() {
 async function watchSpotter() {
  if(!spotTripRemaining()){finish();return;}
  const serial=transition("spotWatch");
- if(!await narrate(serial,run.spotRules?"":current().game.intro,spotAnnouncement()))return;
+ if(!await narrate(serial,run.spotRules?'':HOST_PAUSE_HELP,run.spotRules?"":current().game.intro,spotAnnouncement()))return;
  run.spotRules=true;
  const trip=spotTripRemaining();
  const next=spotWaitSeconds();
@@ -691,11 +710,12 @@ async function listenForSpotter(serial,retry=false) {
  await hold(playSound("beep"));
  if(!valid(serial))return;
  voiceMessage("Listening for a name or “not yet”…");
- startListening(async transcript=>{
+ startListening(async (transcript,alternatives)=>{
   if(!valid(serial))return;
+  if(playCommand(transcript)==='pause'){pause();return;}
   const words=cleanName(transcript);
   if(/^(no|nope|not yet|nothing yet|no one|nobody|still looking|skip)$/.test(words)){continueAfterSpot();return;}
-  const match=spokenScore(words.replace(/ (?:spotted|saw|found) it$/,""),run.names,true);
+  const match=spokenScore(words.replace(/ (?:spotted|saw|found) it$/,""),run.names,true,alternatives);
   if(match?.length===1){awardSpot(match[0]);return;}
   if(retry){
    voiceMessage("Waiting for the spotter’s name.");
@@ -704,8 +724,8 @@ async function listenForSpotter(serial,retry=false) {
   } else voiceMessage("Tap the spotter’s name or choose Still looking.");
  },reason=>{
   if(!valid(serial))return;
-  if(reason==="denied")run.voiceBlocked=true;
-  voiceMessage("Tap the spotter’s name or choose Still looking.");
+  if(reason!=="silence")run.voiceBlocked=true;
+  voiceMessage((reason==='silence'?'':ScenicSpeech.errorMessage(reason)+' ')+"Tap the spotter’s name or choose Still looking.");
  });
 }
 function continueAfterSpot() {
@@ -833,19 +853,7 @@ function continueAfterRecap() {
   return;
  }
  if(run.ri+1>=run.rounds.length){finish();return;}
- const target=run.minutes*60*(run.ri+1)/run.rounds.length;
- const remaining=Math.floor(target-(Date.now()-run.started)/1000);
- if(run.mode==="random"&&run.auto&&remaining>=25){
-  const serial=transition("break");
-  const length=remaining>=60?`about ${Math.round(remaining/60)} ${Math.round(remaining/60)===1?"minute":"minutes"}`: `about ${Math.round(remaining/10)*10} seconds`;
-  narrate(serial,spotAnnouncement(),`Have a quick breather. We’ll be back with ${run.rounds[run.ri+1].game.name} in ${length}.`).then(finished=>{
-   if(!finished)return;
-   const left=Math.max(2,Math.floor(target-(Date.now()-run.started)/1000));
-   const nextCheck=spotWaitSeconds();
-   if(nextCheck+5<left)timerFor(Math.max(1,nextCheck),()=>checkSpot(afterRound));
-   else timerFor(left,nextRound);
-  });
- } else nextRound();
+ nextRound();
 }
 const checkpoints=HOST_SCRIPT.checkpoints.map(text=>({title:"A little scenic detour",text}));
 function nextRound() {
@@ -890,8 +898,9 @@ async function finish(exitAfterResults=false) {
 }
 function stopRecognition() {
  clearTimeout(recognitionTimer);recognitionTimer=null;
+ recognitionListening=false;updateListeningIndicator();
  if(!recognition)return;
- const active=recognition;recognition=null;active.onend=null;active.onerror=null;active.onresult=null;
+ const active=recognition;recognition=null;active.onend=null;active.onerror=null;active.onresult=null;active.onstart=null;
  try{active.abort();}catch{}
 }
 function voiceMessage(text) {
@@ -900,33 +909,23 @@ function voiceMessage(text) {
  if($("voiceStatus"))$("voiceStatus").textContent=text;
  announce(text);
 }
-function spokenScore(transcript,names,singleWinner) {
- const spoken=cleanName(transcript);
- if(/^(skip( (this|the) (round|point))?|no points?|nobody|no one)$/.test(spoken))return [];
- if(!singleWinner&&/^(point each|everyone|all of us)$/.test(spoken))return names.map((_,i)=>i);
- const choice=spoken.replace(/^(?:i think |i reckon |it was |point to |points to |give (?:a )?point to )+/,"").replace(/ (?:won|got it)(?: please)?$| please$/,"");
- const tokens=names.map(cleanName);
- const exact=tokens.indexOf(choice);
- if(exact>=0)return [exact];
- if(!singleWinner&&choice.includes(" and ")){
-  const indices=choice.split(" and ").map(part=>tokens.indexOf(part));
-  if(indices.every(i=>i>=0))return [...new Set(indices)];
- }
- return null;
-}
+function updateListeningIndicator(){const el=$("playMicStatus");if(el)el.textContent=run?.paused?'Paused · tap play when you’re ready.':recognitionListening?'Listening · you can say pause.':'';}
+function spokenScore(transcript,names,singleWinner,alternatives=[]) {return ScenicSpeech.match(transcript,names,singleWinner,alternatives,namePronunciations);}
 function startListening(onResult,onFailure) {
  stopRecognition();
  let active;
  try{active=new Recognition();}catch{onFailure("unavailable");return;}
- recognition=active;active.lang="en-GB";active.interimResults=false;active.maxAlternatives=1;
- const finish=(callback,value)=>{
+ recognition=active;active.lang="en-GB";active.interimResults=false;active.maxAlternatives=5;
+ try{if('phrases' in active&&window.SpeechRecognitionPhrase)active.phrases=[...(run?.names||players),'pause','repeat','next question'].map(name=>new SpeechRecognitionPhrase(name,8));}catch{}
+ const finish=(callback,value,alternatives=[])=>{
   if(recognition!==active)return;
-  stopRecognition();callback(value);
+  stopRecognition();callback(value,alternatives);
  };
- active.onresult=event=>finish(onResult,event.results[event.resultIndex]?.[0]?.transcript||"");
- active.onerror=event=>finish(onFailure,["no-speech","aborted"].includes(event.error)?"silence":["not-allowed","service-not-allowed"].includes(event.error)?"denied":"unavailable");
+ active.onstart=()=>{if(recognition!==active)return;recognitionListening=true;micPermissionReady=true;updateListeningIndicator();clearTimeout(recognitionTimer);recognitionTimer=setTimeout(()=>finish(onFailure,'silence'),8500);};
+ active.onresult=event=>{const result=event.results[event.resultIndex],alternatives=Array.from(result||[]).map(item=>item.transcript).filter(Boolean);finish(onResult,alternatives[0]||'',alternatives.slice(1));};
+ active.onerror=event=>{lastSpeechError=event.error;finish(onFailure,({'not-allowed':'denied','service-not-allowed':'service','network':'network','audio-capture':'capture','no-speech':'silence','aborted':'silence'})[event.error]||'unavailable');};
  active.onend=()=>finish(onFailure,"silence");
- recognitionTimer=setTimeout(()=>finish(onFailure,"silence"),7800);
+ recognitionTimer=setTimeout(()=>finish(onFailure,"unavailable"),15000);
  try{active.start();}catch{finish(onFailure,"unavailable");}
 }
 function turnVerdict(transcript) {
@@ -950,22 +949,25 @@ async function requestRecognition(retry=false) {
    if(valid(serial)&&!recognition)requestRecognition();
    return;
   }
-  if(reason==="denied")run.voiceBlocked=true;
-  offerTapScoring(playerTurn?"Tap Yes or No to score this turn.":match?"Select everyone who matched, or choose No matches.":"Voice input didn’t catch that. Tap the winner’s name or skip.");
+  if(!['silence','unclear'].includes(reason))run.voiceBlocked=true;
+  const message=playerTurn?"Tap Yes or No to score this turn.":match?"Select everyone who matched, or choose No matches.":"Tap the winner’s name or skip.";
+  offerTapScoring((['silence','unclear'].includes(reason)?'':ScenicSpeech.errorMessage(reason)+' ')+message);
  };
- startListening(transcript=>{
+ startListening((transcript,alternatives)=>{
   if(!valid(serial))return;
   const command=playCommand(transcript);
+  if(command==='pause'){pause();return;}
   if(command==="repeat"){askScore();return;}
   if(["skip","next","round"].includes(command)){award([]);return;}
   const names=match?transcript.replace(/,\s*(?:and\s+)?/gi," and "):transcript;
-  const result=playerTurn?turnVerdict(transcript):spokenScore(names,run.names,current().game.id==="tennis"||isPitchGame());
+  const result=playerTurn?turnVerdict(transcript):spokenScore(names,run.names,current().game.id==="tennis"||isPitchGame(),alternatives);
   if(result===null||match&&result.length===1)failed("unclear");
   else {run.voiceBlocked=false;award(result);}
  },failed);
 }
 function playCommand(transcript) {
  const text=cleanName(transcript).replace(/^(?:hey )?(?:host|scenic route) /,"").replace(/ please$/,"");
+ if(/^(pause|pause game|pause the game|have a breather|take a break)$/.test(text))return 'pause';
  if(/^(again|repeat|repeat that|repeat question|repeat the question|say it again|play it again|play that again|replay)$/.test(text))return "repeat";
  if(/^(next|next question|next challenge)$/.test(text))return "next";
  if(/^(skip|skip it|skip this|skip question|skip this question|skip the question)$/.test(text))return "skip";
@@ -973,32 +975,46 @@ function playCommand(transcript) {
  return null;
 }
 function listenForPlayCommand(serial) {
- if(!valid(serial)||!["prompt","answer"].includes(run.phase)||!voiceScoringEnabled()||recognition||run.deadline-Date.now()<650)return;
+ if(!valid(serial)||!["prompt","answer","spotWatch"].includes(run.phase)||!voiceScoringEnabled()||recognition||run.deadline-Date.now()<650)return;
  const continueListening=()=>setTimeout(()=>listenForPlayCommand(serial),220);
- startListening(transcript=>{
+ startListening((transcript,alternatives)=>{
   if(!valid(serial)||!run.deadline)return;
-  const winner=canScoreEarly()&&/^(point|points|give a point) to /.test(cleanName(transcript))?spokenScore(transcript,run.names,true):null;
+  const winner=canScoreEarly()&&/^(point|points|give a point) to /.test(cleanName(transcript))?spokenScore(transcript,run.names,true,alternatives):null;
   if(winner?.length===1){scorePlayer(winner[0]);return;}
   const command=playCommand(transcript);
-  if(command==="repeat")replayHost();
+  if(command==='pause')pause();
+  else if(run.phase==='spotWatch'){if(command==='repeat')replayHost();else continueListening();}
+  else if(command==="repeat")replayHost();
   else if(command==="round"||((command==="skip"||command==="next")&&current().game.id==="tennis"))nextRound();
   else if(command==="skip"||command==="next")advanceChallenge();
   else continueListening();
  },reason=>{
   if(!valid(serial))return;
-  if(reason==="denied")run.voiceBlocked=true;
+  if(reason!=="silence"){run.voiceBlocked=true;voiceMessage(ScenicSpeech.errorMessage(reason));updateListeningIndicator();}
   else continueListening();
  });
 }
+async function checkMicrophoneAccess(){
+ stopRecognition();cancelAudio();let stream;
+ if(!window.isSecureContext){$("micHint").textContent=ScenicSpeech.errorMessage('insecure');return;}
+ if(!navigator.mediaDevices?.getUserMedia){$("micHint").textContent='This browser cannot request microphone access. Open the game directly in Safari.';return;}
+ $("micHint").textContent='Allow microphone access when Safari asks.';
+ try{stream=await navigator.mediaDevices.getUserMedia({audio:true});micPermissionReady=true;$("micHint").textContent='Microphone access allowed. Press Test a name to check voice recognition.';}
+ catch(error){$("micHint").textContent=ScenicSpeech.errorMessage(error.name==='NotAllowedError'?'denied':'capture');}
+ finally{stream?.getTracks().forEach(track=>track.stop());}
+}
 function testMicrophone() {
- if(!Recognition)return;
+ if(!Recognition){$("micHint").textContent=ScenicSpeech.errorMessage('unsupported');return;}
  cancelAudio();
- $("micHint").textContent="Listening. Say a player’s name.";
- startListening(transcript=>{
-  const result=spokenScore(transcript,players,true);
-  $("micHint").textContent=result?.length?`Heard ${players[result[0]]}. Ready for voice scoring.`:"Microphone works. Try saying a player’s name on its own.";
+ const target=$("nameToTest").value;pendingPronunciation=null;$("learnName").hidden=true;
+ $("micHint").textContent=`Say ${target||'a player’s name'} after allowing speech recognition.`;
+ startListening((transcript,alternatives)=>{
+  const result=spokenScore(transcript,players,true,alternatives);
+  if(result?.length&&(!target||players[result[0]]===target)){$("micHint").textContent=`Heard “${transcript}” as ${players[result[0]]}. Voice recognition is ready.`;requestVoice=true;$("autoVoice").checked=true;savePrefs();return;}
+  $("micHint").textContent=`The microphone heard “${transcript}”. ${target?'If you said '+target+', you can save this pronunciation.':'Choose the name you were testing.'}`;
+  if(target&&transcript.trim()){pendingPronunciation={target,transcript:ScenicSpeech.normal(transcript)};$("learnName").textContent='Use this pronunciation for '+target;$("learnName").hidden=false;}
  },reason=>{
-  $("micHint").textContent=reason==="unavailable"?"Microphone or speech service unavailable. Tap scoring is ready.":"No name heard. Try again somewhere quiet.";
+  $("micHint").textContent=ScenicSpeech.errorMessage(reason)+(lastSpeechError?' ('+lastSpeechError+')':'');
  });
 }
 function pause() {
@@ -1010,7 +1026,8 @@ function pause() {
    if(run.phase==="spot"&&voiceScoringEnabled())listenForSpotter(run.serial);
    return;
   }
-  if(run.phase==="intro")launchRound(run.ri===0);
+  if(run.phase==='prepare')prepareNameAudio();
+  else if(run.phase==="intro")launchRound(run.ri===0);
   else if(run.phase==="prompt"){
    if(isMatch()&&run.matchCount)countMatch();
    else if(run.clues){run.clues--;giveClue();}
@@ -1042,6 +1059,7 @@ function goHome() {
 async function replayHost() {
  if(!run)return;
  const phase=run.phase, c=currentCard();
+ if(phase==='prepare'){await prepareNameAudio();return;}
  if(phase==="intro"){launchRound(run.ri===0);return;}
  if(phase==="score"){await askScore();return;}
  if(phase==="spotWatch"){await say("Look out for "+activeSpot()+".");return;}
@@ -1082,7 +1100,7 @@ $("audio").addEventListener("click",()=>{
   if(run&&!run.paused)replayHost();
  } else {
   cancelAudio();stopRecognition();
-  if(run?.phase==="prompt"&&currentCard().sound&&!run.deadline&&!run.paused)replayHost();
+  if(run?.phase==="prompt"&&!run.deadline&&!run.paused)replayHost();
   if(run?.phase==="score"&&!run.paused&&!run.scoreReading)offerTapScoring(isPlayerTurn()?"Tap Yes or No.":"Tap a name or skip this point.");
  }
  $("audioLabel").textContent=audioEnabled?"Audio on":"Audio off";
@@ -1159,9 +1177,17 @@ $("players").addEventListener("change",event=>{
 });
 $("autoVoice").checked=Boolean(Recognition&&requestVoice);
 $("autoVoice").disabled=!Recognition;
-$("testMic").hidden=!Recognition;
-$("micHint").textContent=Recognition?"Test voice scoring before you set off.":"Tap scoring is available in this browser.";
+$("testMic").disabled=!Recognition;
+$("micHint").textContent=Recognition?"Check microphone access, then test a player’s name before setting off.":ScenicSpeech.errorMessage('unsupported');
+$("allowMic").addEventListener('click',checkMicrophoneAccess);
 $("testMic").addEventListener("click",testMicrophone);
+$("learnName").addEventListener('click',()=>{
+ if(!pendingPronunciation)return;const {target,transcript}=pendingPronunciation;
+ if(playCommand(transcript)||/^(yes|no|skip|nobody|everyone|all of us)$/.test(transcript)){$("micHint").textContent='That is a game command. Please try the name again.';return;}
+ if(ScenicSpeech.matchOne(transcript,players.filter(n=>n!==target),false,namePronunciations)!==null){$("micHint").textContent='That pronunciation already matches another player. Try a distinct nickname.';return;}
+ const key=ScenicSpeech.normal(target);namePronunciations[key]=[...new Set([...(namePronunciations[key]||[]),transcript])].slice(-6);localStorage.setItem('scenic-name-pronunciations',JSON.stringify(namePronunciations));$("learnName").hidden=true;$("micHint").textContent='Pronunciation saved for '+target+'. Test it again to check.';
+});
+$("testMusic").addEventListener('click',()=>{cancelAudio();unlockHost();if(!musicLevel){musicLevel=.7;$("musicLevel").value='70';ScenicSoundtrack.setLevel(musicLevel);savePrefs();}$("musicHint").textContent='Listen for the music, two short beeps and one longer beep.';ScenicSoundtrack.countdown(audioContext,Date.now()+6000,()=>!run,message=>{$("musicHint").textContent=message;});});
 $("autoplay").checked=true;
 $("autoVoice").addEventListener("change",()=>{requestVoice=$("autoVoice").checked;savePrefs();if(!requestVoice)stopRecognition();$("micHint").textContent=requestVoice?"Test voice scoring before you set off.":"Manual scoring selected.";});
 $("start").addEventListener("click",startShow);
@@ -1193,6 +1219,7 @@ $("stage").addEventListener("click",e=>{
   return;
  }
  if(a==="toggleAudio"){run.panel=null;$("audio").click();paint();return;}
+ if(a==='retryVoice'){run.panel=null;run.voiceBlocked=false;requestVoice=true;$("autoVoice").checked=true;savePrefs();if(run.phase==='score')askScore();else if(run.phase==='spot')checkSpot(run.spotResume);else listenForPlayCommand(run.serial);paint();return;}
  if(a==="retryAudio"){
   failedVoice="";updateHostStatus(false);unlockHost();
   if(!run.paused)replayHost();
