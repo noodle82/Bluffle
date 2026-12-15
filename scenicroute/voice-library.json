@@ -1,0 +1,873 @@
+{
+  "updatedAt": "2026-12-15T10:28:28.387Z",
+  "voices": [
+    {
+      "id": "IRHApOXLvnW57QJPQH2P",
+      "name": "Adam",
+      "preview": "https://api.us.elevenlabs.io/v1/voices/IRHApOXLvnW57QJPQH2P/previews/audio?payload=eyJ2b2ljZV9zb3VyY2UiOiJjdXN0b20iLCJ1c2VyX2lkIjoiNEdXZzBVd1FLWGJpVkZPMFRybDRqTURTVGI4MiIsImZpbGVuYW1lIjoiNzc1ODgyMmYtYzk4Yy00ZGI5LWFiMGEtMTg2YjZhMTNiZTFhLm1wMyIsInRpbWVzdGFtcCI6MTc5NzA2MjQwMDAwMDAwMH0%3D",
+      "labels": {
+        "accent": "American",
+        "gender": "unspecified",
+        "description": "American",
+        "use_case": "Characters"
+      },
+      "source": "https://elevenlabs.io/text-to-speech/british-accent",
+      "library": true
+    },
+    {
+      "id": "U5UjeJMsOvyhYhXfZdvZ",
+      "name": "Adam - Classic Scottish Storyteller",
+      "preview": "https://api.us.elevenlabs.io/v1/voices/U5UjeJMsOvyhYhXfZdvZ/previews/audio?payload=eyJ2b2ljZV9zb3VyY2UiOiJjdXN0b20iLCJ1c2VyX2lkIjoiZGh3Mlp6V1J2d2JRa2g3dVBJS1FFRDJxY25sMiIsImZpbGVuYW1lIjoicUJaemlUQ3JhM1liSWlGV0NjbEgubXAzIiwidGltZXN0YW1wIjoxNzk3MDYyNDAwMDAwMDAwfQ%3D%3D",
+      "labels": {
+        "accent": "Scottish",
+        "gender": "male",
+        "description": "A deep, gravelly, and seasoned Scottish male voice. Robert sounds like a wise historian or a clan elder imparting ancient knowledge. The accent is distinctive yet clear, with a rich, \"earthy\" texture that adds significant gravitas to the reading. Perfect for historical documentaries, fantasy lore videos, and strategic narration. It evokes feelings of tradition, strength, and experience.",
+        "use_case": "Narration"
+      },
+      "source": "https://elevenlabs.io/text-to-speech/scottish-accent",
+      "library": true
+    },
+    {
+      "id": "Ilz5AkH5DN6lUfEJGXlM",
+      "name": "Adam - Neutral, Calm, and Polished",
+      "preview": "https://storage.googleapis.com/eleven-public-prod/database/user/WlrFJFbJvZO0j0zbgr3wdwg8w453/voices/Ilz5AkH5DN6lUfEJGXlM/dace8bab-10c6-42e1-a6cb-60802b52fb25.mp3",
+      "labels": {
+        "accent": "Scottish",
+        "gender": "unspecified",
+        "description": "Adam - Scottish 22-year-old voice.",
+        "use_case": "Social Media"
+      },
+      "source": "https://elevenlabs.io/text-to-speech/scottish-accent",
+      "library": true
+    },
+    {
+      "id": "auq43ws1oslv0tO4BDa7",
+      "name": "Adam Stone - Smooth and Relaxed",
+      "preview": "https://storage.googleapis.com/eleven-public-prod/database/user/74WWwFTBRYdFoKb23bK1dZhdsd82/voices/auq43ws1oslv0tO4BDa7/o6onl5WGrtfowgYVv5xd.mp3",
+      "labels": {
+        "accent": "British",
+        "gender": "male",
+        "description": "Updated for even higher quality. A British man with a velvety, laid-back, late-night talk show warmth. Deep, smooth, studio-quality delivery for long or short-form retention and high engagement across socials, podcasts, adverts, and professional video production. I'm also your perfect choice for narration and audio books. More cinematic, more intimate, more engaging.",
+        "use_case": "Narration"
+      },
+      "source": "https://elevenlabs.io/text-to-speech/british-accent",
+      "library": true
+    },
+    {
+      "id": "yl2ZDV1MzN4HbQJbMihG",
+      "name": "Alex - Upbeat, Energetic and Clear",
+      "preview": "https://storage.googleapis.com/eleven-public-prod/custom/voices/yl2ZDV1MzN4HbQJbMihG/TxJIOexqYqCv1Dzexs6Y.mp3",
+      "labels": {
+        "accent": "American",
+        "gender": "male",
+        "description": "Alex - Young American Male - An upbeat and pleasant male voice. Great for Youtube, shorts and social media.",
+        "use_case": ""
+      },
+      "source": "https://elevenlabs.io/voice-library/playful",
+      "library": true
+    },
+    {
+      "id": "mZ8K1MPRiT5wDQaasg3i",
+      "name": "Alexander Kensington - Studio Quality",
+      "preview": "https://storage.googleapis.com/eleven-public-prod/custom/voices/mZ8K1MPRiT5wDQaasg3i/GNSKBTqlsTNvS6jIiwHj.mp3",
+      "labels": {
+        "accent": "British",
+        "gender": "unspecified",
+        "description": "A British studio quality voice with a neutral, warm English accent, great for TV, Voiceover, Explainer videos, Advertising and Social Media.",
+        "use_case": "Conversational"
+      },
+      "source": "https://elevenlabs.io/text-to-speech/british-accent",
+      "library": true
+    },
+    {
+      "id": "v2zbX16tJNtRIx8rSHDM",
+      "name": "Ally - Youthful, Relaxed and Neutral",
+      "preview": "https://storage.googleapis.com/eleven-public-prod/database/user/gsPQQvgx9rMlUekrKb6paPnTpRt2/voices/v2zbX16tJNtRIx8rSHDM/78455ebf-5198-4bfa-8e61-ec29f148c7c6.mp3",
+      "labels": {
+        "accent": "Scottish",
+        "gender": "male",
+        "description": "Ally - Soft Scottish Glaswegian - A Soft Male Scottish Glaswegian Voice. Suitable for conversations.",
+        "use_case": "Conversational"
+      },
+      "source": "https://elevenlabs.io/text-to-speech/scottish-accent",
+      "library": true
+    },
+    {
+      "id": "ZF6FPAbjXT4488VcRRnw",
+      "name": "Amelia - Enthusiastic and Expressive",
+      "preview": "https://storage.googleapis.com/eleven-public-prod/custom/voices/ZF6FPAbjXT4488VcRRnw/PXswrdJcgsGr8VdoVA43.mp3",
+      "labels": {
+        "accent": "British",
+        "gender": "female",
+        "description": "Amelia - A young British English woman's voice, clear and easy to understand. Expressive and enthusiastic, it's beautiful for narration, podcasts and social media such as YouTube, Tiktok, Reels and Stories. This studio-produced audio is great for a young woman's Gen-Z voice in audiobooks, high-quality video dubbing, advertising and reading.",
+        "use_case": "Narration"
+      },
+      "source": "https://elevenlabs.io/text-to-speech/british-accent",
+      "library": true
+    },
+    {
+      "id": "wJqPPQ618aTW29mptyoc",
+      "name": "Ana Rita - Smooth, Expressive and Bright",
+      "preview": "https://storage.googleapis.com/eleven-public-prod/JSdwiNguB8ejxX5k1f64Z6aLdP73/voices/wJqPPQ618aTW29mptyoc/7f5d3985-6999-49c4-8c53-e0f43ef5a334.mp3",
+      "labels": {
+        "accent": "British",
+        "gender": "female",
+        "description": "Ana-Rita - A Young British Female Voice, Smooth, Expressive, Good for Book Narration.",
+        "use_case": "Narration"
+      },
+      "source": "https://elevenlabs.io/text-to-speech/british-accent",
+      "library": true
+    },
+    {
+      "id": "Fahco4VZzobUeiPqni1S",
+      "name": "Archer - Conversational",
+      "preview": "https://storage.googleapis.com/eleven-public-prod/database/user/H8fljyNoujV57QrTUGG0DCtAt4M2/voices/Fahco4VZzobUeiPqni1S/BYI5QD0F6odzbXe3n2Nl.mp3",
+      "labels": {
+        "accent": "British",
+        "gender": "unspecified",
+        "description": "Fine tuned for conversation and podcasts etc, English, casual, thirties.",
+        "use_case": "Conversational"
+      },
+      "source": "https://elevenlabs.io/text-to-speech/british-accent",
+      "library": true
+    },
+    {
+      "id": "aMdQCEO9kwP77QH1DiFy",
+      "name": "Archie - Warm, Clear and Storrytelling",
+      "preview": "https://storage.googleapis.com/eleven-public-prod/database/user/uGyUaWgyXtZV4dLWqfMf5HyGhEm2/voices/aMdQCEO9kwP77QH1DiFy/32b5cd07-de51-4082-9200-f9669a5a11e5.mp3",
+      "labels": {
+        "accent": "Scottish",
+        "gender": "unspecified",
+        "description": "Archie - Warm inviting, Natural Scottish lilt. Friendly and approachable. Clear and engaging storyteller. Authentic, down-to-earth tone.",
+        "use_case": "Conversational"
+      },
+      "source": "https://elevenlabs.io/text-to-speech/scottish-accent",
+      "library": true
+    },
+    {
+      "id": "NNl6r8mD7vthiJatiJt1",
+      "name": "Bradford - Articulated Storyteller",
+      "preview": "https://api.us.elevenlabs.io/v1/voices/NNl6r8mD7vthiJatiJt1/previews/audio?payload=eyJ2b2ljZV9zb3VyY2UiOiJjdXN0b20iLCJ1c2VyX2lkIjoiQ0VaWHhmZENmRWZ5WEQ3eVVOS0lQY3VDS2FCMyIsImZpbGVuYW1lIjoiNmFkY2E0ZTItMGJjMS00ZWNlLWFjMDItZmYwYmNlYWM5YzM2Lm1wMyIsInRpbWVzdGFtcCI6MTc5NzA2MjQwMDAwMDAwMH0%3D",
+      "labels": {
+        "accent": "British",
+        "gender": "male",
+        "description": "Bradford - An adult British Male Storyteller. Expressive, articulate, and engaging!",
+        "use_case": "Narration"
+      },
+      "source": "https://elevenlabs.io/text-to-speech/british-accent",
+      "library": true
+    },
+    {
+      "id": "X1tufN2s4pZ5Z7j8p23n",
+      "name": "Callum - Serious, Meaured, and Natural",
+      "preview": "https://storage.googleapis.com/eleven-public-prod/database/user/fdwfZsUUA3S6Jci6jXY8zzmHkph1/voices/X1tufN2s4pZ5Z7j8p23n/ZFBFMZ3U65IT31RijTqB.mp3",
+      "labels": {
+        "accent": "Scottish",
+        "gender": "male",
+        "description": "Callum - Young Scottish Male Voice, professional clear tone ",
+        "use_case": "Educational"
+      },
+      "source": "https://elevenlabs.io/text-to-speech/scottish-accent",
+      "library": true
+    },
+    {
+      "id": "csXxiUN2BUFflsCaDxPM",
+      "name": "Chris - Scottish Casual",
+      "preview": "https://api.us.elevenlabs.io/v1/voices/csXxiUN2BUFflsCaDxPM/previews/audio?payload=eyJ2b2ljZV9zb3VyY2UiOiJjdXN0b20iLCJ1c2VyX2lkIjoidXNlcl81NTAxa2VqYm1yZG1lNXh0YnIyamo5c3cyeTN5IiwiZmlsZW5hbWUiOiI5NzkzMjQyOC0zOWQ0LTQ0YTQtOGM4MS0zYzJhZjUyODhiNmIubXAzIiwidGltZXN0YW1wIjoxNzk3MDYyNDAwMDAwMDAwfQ%3D%3D",
+      "labels": {
+        "accent": "Scottish",
+        "gender": "male",
+        "description": "Casual Scottish male voice.",
+        "use_case": "Conversational"
+      },
+      "source": "https://elevenlabs.io/text-to-speech/scottish-accent",
+      "library": true
+    },
+    {
+      "id": "G17SuINrv2H9FC6nvetn",
+      "name": "Christopher - British Storyteller",
+      "preview": "https://storage.googleapis.com/eleven-public-prod/custom/voices/G17SuINrv2H9FC6nvetn/ofEmJDtVvrmeL3OEs0ig.mp3",
+      "labels": {
+        "accent": "British",
+        "gender": "male",
+        "description": "Christopher - British male narrator, English, well-spoken, gentle and trustworthy voice. Great for audiobooks, podcasts and voiceovers.",
+        "use_case": "Narration"
+      },
+      "source": "https://elevenlabs.io/text-to-speech/british-accent",
+      "library": true
+    },
+    {
+      "id": "B5jEZPqk2OJ2vkPw3wBM",
+      "name": "Cillian - Low, Calm and Authentic",
+      "preview": "https://storage.googleapis.com/eleven-public-prod/database/workspace/dbe4532bd12f4e70b31aa0012614edb9/voices/B5jEZPqk2OJ2vkPw3wBM/kHf9sqEd0sZakjNg8Sau.mp3",
+      "labels": {
+        "accent": "Irish",
+        "gender": "unspecified",
+        "description": "Cillian - A low, calm, and authentic Irish voice for conversation and narration.",
+        "use_case": "Narration"
+      },
+      "source": "https://elevenlabs.io/text-to-speech/irish-accent",
+      "library": true
+    },
+    {
+      "id": "tyepWYJJwJM9TTFIg5U7",
+      "name": "Clara | Australian Professional Female with Warmth & Trust",
+      "preview": "https://api.us.elevenlabs.io/v1/voices/tyepWYJJwJM9TTFIg5U7/previews/audio?payload=eyJ2b2ljZV9zb3VyY2UiOiJjdXN0b20iLCJ3b3Jrc3BhY2VfaWQiOiJhMDIxZDRkZjY3ZTQ0MGYyYTNhYTVkNmM2ZjMxZmEwMCIsImZpbGVuYW1lIjoiRXc4ODhlcEtyU3pNYlpYOVJCUTEubXAzIiwidGltZXN0YW1wIjoxNzk3MDYyNDAwMDAwMDAwfQ%3D%3D",
+      "labels": {
+        "accent": "Australian",
+        "gender": "female",
+        "description": "Australian",
+        "use_case": "Advertisement"
+      },
+      "source": "https://elevenlabs.io/text-to-speech/british-accent",
+      "library": true
+    },
+    {
+      "id": "wyWA56cQNU2KqUW4eCsI",
+      "name": "Clyde - Full, Diplomatic and Inviting",
+      "preview": "https://storage.googleapis.com/eleven-public-prod/database/user/T05GPpk2fvSBb625DXd4BJHZtu22/voices/wyWA56cQNU2KqUW4eCsI/RNPfnL6pqQi9eI02rhnL.mp3",
+      "labels": {
+        "accent": "British",
+        "gender": "male",
+        "description": "Clyde - British man with power who shows nuance and humor -- wonderful narrator voice.",
+        "use_case": "Narration"
+      },
+      "source": "https://elevenlabs.io/text-to-speech/british-accent",
+      "library": true
+    },
+    {
+      "id": "keLVje3aBMuRpxuu0bqO",
+      "name": "Crofty - Energetic Radio Host",
+      "preview": "https://storage.googleapis.com/eleven-public-prod/database/workspace/c217729ca89242a1927f7e4bbeb6461e/voices/keLVje3aBMuRpxuu0bqO/bnKgz0MB8lQZ68QkPiKj.mp3",
+      "labels": {
+        "accent": "Scottish",
+        "gender": "unspecified",
+        "description": "Crofty - The Scottish Voice for fresh, upbeat projects.  The most trusted accent in the universe!",
+        "use_case": "Advertisement"
+      },
+      "source": "https://elevenlabs.io/text-to-speech/scottish-accent",
+      "library": true
+    },
+    {
+      "id": "9TYDukkUVpJPDSIuv3ir",
+      "name": "Darren - Calm and Deep",
+      "preview": "https://storage.googleapis.com/eleven-public-prod/database/workspace/f55d194956f24d8b93d7015770816bc9/voices/9TYDukkUVpJPDSIuv3ir/aQAsLr1t86pKE3RPKagY.mp3",
+      "labels": {
+        "accent": "Irish",
+        "gender": "male",
+        "description": "Darren – The Calm Masculine Irish Narrator - Calm Irish male narrator, masculine tone, cinematic storyteller, perfect for fantasy fiction, audiobooks, e-learning narration, commercials, and immersive worldbuilding.",
+        "use_case": "Narration"
+      },
+      "source": "https://elevenlabs.io/text-to-speech/irish-accent",
+      "library": true
+    },
+    {
+      "id": "KJEm37Eur9OPxG4df2Cu",
+      "name": "David - Calm and Relaxed Narrator",
+      "preview": "https://storage.googleapis.com/eleven-public-prod/custom/voices/KJEm37Eur9OPxG4df2Cu/DZnal2cxnG3kLiDAzsCJ.mp3",
+      "labels": {
+        "accent": "Scottish",
+        "gender": "male",
+        "description": "David full - Middle aged male with a calm & relaxed everyday Scottish voice. Perfect for Narrations & Storytelling.",
+        "use_case": "Narration"
+      },
+      "source": "https://elevenlabs.io/text-to-speech/scottish-accent",
+      "library": true
+    },
+    {
+      "id": "1N4VgTBW1ZGBv5IHWRAf",
+      "name": "David - Deep, Smooth, and Scottish",
+      "preview": "https://storage.googleapis.com/eleven-public-prod/database/user/icSK2QgvxeUtwIZQx0EBo62Adkd2/voices/1N4VgTBW1ZGBv5IHWRAf/9d146332-a54b-4851-a056-dfa276d4f778.mp3",
+      "labels": {
+        "accent": "Scottish",
+        "gender": "unspecified",
+        "description": "David - Scottish GenX - UK Scottish GenX Deep Smooth RP.",
+        "use_case": "Educational"
+      },
+      "source": "https://elevenlabs.io/text-to-speech/scottish-accent",
+      "library": true
+    },
+    {
+      "id": "1BfrkuYXmEwp8AWqSLWk",
+      "name": "Declan - Horror, Narrator",
+      "preview": "https://storage.googleapis.com/eleven-public-prod/database/user/MS6Mxddh07TBpCsHhuIsJsYQ8MO2/voices/1BfrkuYXmEwp8AWqSLWk/ulb2hKdFEwf6GfRlJyRK.mp3",
+      "labels": {
+        "accent": "Irish",
+        "gender": "male",
+        "description": "Declan – horror narrator - A scary, ancient voice  like it’s speaking from a peat-dark cottage at the edge of the world. Raspy, weathered and brushed with a subtle Irish twang, it creeps into your spine like a half-forgotten nightmare. The sound of a man who has seen too much and lived to whisper warnings. Perfect for horror narration, psychological thrillers, gothic tales and dark folklore. If you want a voice that drips dread — cold, slow and spellbinding — Declan Graves delivers.",
+        "use_case": "Characters"
+      },
+      "source": "https://elevenlabs.io/text-to-speech/irish-accent",
+      "library": true
+    },
+    {
+      "id": "odyUrTN5HMVKujvVAgWW",
+      "name": "Emily - Engaging and Natural",
+      "preview": "https://api.us.elevenlabs.io/v1/voices/odyUrTN5HMVKujvVAgWW/previews/audio?payload=eyJ2b2ljZV9zb3VyY2UiOiJjdXN0b20iLCJ1c2VyX2lkIjoiNjk2MENrc3pZUVE4bG5telpJRWMyOUdRRnpBMiIsImZpbGVuYW1lIjoiWVpoVWc0QWpyUFNsMW0xQlFmc2subXAzIiwidGltZXN0YW1wIjoxNzk3MDYyNDAwMDAwMDAwfQ%3D%3D",
+      "labels": {
+        "accent": "Northern Irish",
+        "gender": "unspecified",
+        "description": "Influencer Emily - An upbeat Northern Irish voice great for social media, voiceovers, tutorials and reviews.",
+        "use_case": "Social Media"
+      },
+      "source": "https://elevenlabs.io/text-to-speech/irish-accent",
+      "library": true
+    },
+    {
+      "id": "1cxc5c3E9K6F1wlqOJGV",
+      "name": "Emily - Gentile, Soft and Meditative",
+      "preview": "https://storage.googleapis.com/eleven-public-prod/database/user/6960CkszYQQ8lnmzZIEc29GQFzA2/voices/1cxc5c3E9K6F1wlqOJGV/HPC2o7hJfzll0uTxjsVl.mp3",
+      "labels": {
+        "accent": "Northern Irish",
+        "gender": "female",
+        "description": "Emily - Whisper - A young female Northern Irish voice, whispering in a soft and gentle tone. Perfect for ASMR, guided meditation, and softly reading audiobooks to relax the listener before sleep. ",
+        "use_case": "Narration"
+      },
+      "source": "https://elevenlabs.io/text-to-speech/irish-accent",
+      "library": true
+    },
+    {
+      "id": "j9jfwdrw7BRfcR43Qohk",
+      "name": "Frederick Surrey - Science Storyteller",
+      "preview": "https://storage.googleapis.com/eleven-public-prod/custom/voices/j9jfwdrw7BRfcR43Qohk/Vyj86dr4NJ1Tr82nEPdw.mp3",
+      "labels": {
+        "accent": "British",
+        "gender": "unspecified",
+        "description": "Frederick Surrey - Professional, calm, well spoken British narrator full of intrigue and wonder. Suitable for Nature, Science, Mystery & History documentaries or audio books & narration projects that need a smooth & velvety tone. ",
+        "use_case": "Narration"
+      },
+      "source": "https://elevenlabs.io/text-to-speech/british-accent",
+      "library": true
+    },
+    {
+      "id": "eyuCA3LWMylRajljTeOo",
+      "name": "Gerry - Deep, Warm and Engaging",
+      "preview": "https://storage.googleapis.com/eleven-public-prod/database/user/ZhS4cMLrobZsnBrUglF93nYUgT93/voices/eyuCA3LWMylRajljTeOo/FBOVy8RFVApGKtLEuepZ.mp3",
+      "labels": {
+        "accent": "Irish",
+        "gender": "male",
+        "description": "Irish Gerry from Derry - A young Irish man from Derry, Northern Ireland. Perfect for audiobooks, podcasts & technical tutorial content.",
+        "use_case": "Educational"
+      },
+      "source": "https://elevenlabs.io/text-to-speech/irish-accent",
+      "library": true
+    },
+    {
+      "id": "0lp4RIz96WD1RUtvEu3Q",
+      "name": "Grandfather Joe -  Gentle, warm & wise",
+      "preview": "https://api.us.elevenlabs.io/v1/voices/0lp4RIz96WD1RUtvEu3Q/previews/audio?payload=eyJ2b2ljZV9zb3VyY2UiOiJjdXN0b20iLCJ3b3Jrc3BhY2VfaWQiOiI4ZWExOGY1NDczNDI0MmRlYjAwZDRmZDcwMjc5ZDI5ZiIsImZpbGVuYW1lIjoiNW9BeHRWeG96VExSUnV2NVlFdGQubXAzIiwidGltZXN0YW1wIjoxNzk3MDYyNDAwMDAwMDAwfQ%3D%3D",
+      "labels": {
+        "accent": "British",
+        "gender": "male",
+        "description": "A warm, conversational old-age British voice with the timeless charm of a nature documentary narrator. Grandfather Joe is a gentle, grandfatherly storyteller -perfect for heartfelt messages, nostalgic tales, or comforting narration. An older male voice with classic RP from Surrey.",
+        "use_case": "Conversational"
+      },
+      "source": "https://elevenlabs.io/text-to-speech/british-accent",
+      "library": true
+    },
+    {
+      "id": "dgkKQcJqyy5AP0dqleUU",
+      "name": "Hector - Poetic and Engaging Narrator",
+      "preview": "https://storage.googleapis.com/eleven-public-prod/database/user/icJSCjude3YkBC8uf4OZA4bhadC2/voices/dgkKQcJqyy5AP0dqleUU/f53299cf-18ba-4ca5-9adf-eade91f0daaa.mp3",
+      "labels": {
+        "accent": "Scottish",
+        "gender": "male",
+        "description": "Hector - A Middle-Aged Male Scottish (British) voice. Perfect for Storytelling, Literature, and Technical Speech.",
+        "use_case": "Narration"
+      },
+      "source": "https://elevenlabs.io/text-to-speech/scottish-accent",
+      "library": true
+    },
+    {
+      "id": "y6p0SvBlfEe2MH4XN7BP",
+      "name": "Hugh - Rhythmic and Engaging Storyteller",
+      "preview": "https://storage.googleapis.com/eleven-public-prod/custom/voices/y6p0SvBlfEe2MH4XN7BP/mPRbEfmkkDRzKCJcztc5.mp3",
+      "labels": {
+        "accent": "Scottish",
+        "gender": "male",
+        "description": "Hugh - A Scottish, Middle aged, Male. Voice works well for Podcast Presentation.",
+        "use_case": "Narration"
+      },
+      "source": "https://elevenlabs.io/text-to-speech/scottish-accent",
+      "library": true
+    },
+    {
+      "id": "h8eW5xfRUGVJrZhAFxqK",
+      "name": "Isla - Youthful, Relaxed, and Warm",
+      "preview": "https://storage.googleapis.com/eleven-public-prod/database/workspace/1da06ea679a54975ad96a2221fe6530d/voices/h8eW5xfRUGVJrZhAFxqK/aLpZVozKJR2BcBn3Gf9g.mp3",
+      "labels": {
+        "accent": "Scottish",
+        "gender": "unspecified",
+        "description": "Isla - Isla's Scottish voice sounds youthful and warm, with a laid-back charm that makes you feel instantly at ease. It's approachable and conversational, ideal for relaxed storytelling, lifestyle content, or friendly voiceovers.",
+        "use_case": "Conversational"
+      },
+      "source": "https://elevenlabs.io/text-to-speech/scottish-accent",
+      "library": true
+    },
+    {
+      "id": "TVmbglAk3F1GkiCoOq47",
+      "name": "Isla Skye - Scottish, Soft, and Warm",
+      "preview": "https://storage.googleapis.com/eleven-public-prod/database/user/6cDV1WImonUwQcaI0lVymsrZGQ52/voices/TVmbglAk3F1GkiCoOq47/32s6eoebELgG3CvTnSUI.mp3",
+      "labels": {
+        "accent": "Scottish",
+        "gender": "female",
+        "description": "Isla Skye - Authentic Scottish Female - Authentic Scottish (Edinburgh) Female.",
+        "use_case": "Educational"
+      },
+      "source": "https://elevenlabs.io/text-to-speech/scottish-accent",
+      "library": true
+    },
+    {
+      "id": "RILOU7YmBhvwJGDGjNmP",
+      "name": "Jane - Professional Audiobook Reader",
+      "preview": "https://storage.googleapis.com/eleven-public-prod/database/workspace/20dd3b9a3ec14f77bc0f5688c9f44ff5/voices/RILOU7YmBhvwJGDGjNmP/rg0TiCrZRw0nfGOZiVoe.mp3",
+      "labels": {
+        "accent": "British",
+        "gender": "unspecified",
+        "description": "Jane - Professional Audiobook Reader - Professional English audiobook narrator in her 50s with a nice tone and cadence. Great for narration, storytelling, or general content creation, like YouTube.",
+        "use_case": "Narration"
+      },
+      "source": "https://elevenlabs.io/text-to-speech/british-accent",
+      "library": true
+    },
+    {
+      "id": "DbwWo4rVEd5NrejHYUnm",
+      "name": "Jessica Gallagher",
+      "preview": "https://storage.googleapis.com/eleven-public-prod/database/user/2e2FdivPbOaPMmHrlaXMW1H8IZR2/voices/DbwWo4rVEd5NrejHYUnm/G8V5ryPh7KUI4EfkSBcL.mp3",
+      "labels": {
+        "accent": "Irish",
+        "gender": "unspecified",
+        "description": "Irish",
+        "use_case": "Educational"
+      },
+      "source": "https://elevenlabs.io/text-to-speech/irish-accent",
+      "library": true
+    },
+    {
+      "id": "IQjnnInWsKbdAesop75D",
+      "name": "John - Engaging and Clear",
+      "preview": "https://api.us.elevenlabs.io/v1/voices/IQjnnInWsKbdAesop75D/previews/audio?payload=eyJ2b2ljZV9zb3VyY2UiOiJjdXN0b20iLCJ1c2VyX2lkIjoiQ2loblhBM3lDdFpFTmNEdnRlYU1EVDRuY0QxMyIsImZpbGVuYW1lIjoiYWIzYWU2MDQtODkzOS00YzkzLWE1MWEtYzQyOWRhZjRlYzQ0Lm1wMyIsInRpbWVzdGFtcCI6MTc5NzA2MjQwMDAwMDAwMH0%3D",
+      "labels": {
+        "accent": "Irish",
+        "gender": "male",
+        "description": "The Critic - A gifted Irish raconteur; male, late-thirties.",
+        "use_case": "Social Media"
+      },
+      "source": "https://elevenlabs.io/text-to-speech/irish-accent",
+      "library": true
+    },
+    {
+      "id": "8JVbfL6oEdmuxKn5DK2C",
+      "name": "Johnny Kid - Serious and Calm Narrator",
+      "preview": "https://storage.googleapis.com/eleven-public-prod/custom/voices/8JVbfL6oEdmuxKn5DK2C/9Hw1XQQvlZM44JEKddyi.mp3",
+      "labels": {
+        "accent": "British",
+        "gender": "male",
+        "description": "Johnny Kid  - Serious - Young British male with a serious and calm voice. Perfect for audiobooks.",
+        "use_case": "Narration"
+      },
+      "source": "https://elevenlabs.io/text-to-speech/british-accent",
+      "library": true
+    },
+    {
+      "id": "7p1Ofvcwsv7UBPoFNcpI",
+      "name": "Julian - Deep, Rich and Mature",
+      "preview": "https://storage.googleapis.com/eleven-public-prod/custom/voices/7p1Ofvcwsv7UBPoFNcpI/f86HRr1i6v8ZOCi6Dt4a.mp3",
+      "labels": {
+        "accent": "British",
+        "gender": "male",
+        "description": "Julian - deep rich mature British voice - A mature British male voice with a hint of roughness  - yet soothing enough to melt butter. Works well for Narrations.",
+        "use_case": "Narration"
+      },
+      "source": "https://elevenlabs.io/text-to-speech/british-accent",
+      "library": true
+    },
+    {
+      "id": "2fe8mwpfJcqvj9RGBsC1",
+      "name": "Keanan - Natural, Teacher",
+      "preview": "https://storage.googleapis.com/eleven-public-prod/database/user/qV8YKyKlq6TdmJmwYWUsdULvIkT2/voices/2fe8mwpfJcqvj9RGBsC1/pzWaX4rZXo3FPopZhNqC.mp3",
+      "labels": {
+        "accent": "Irish",
+        "gender": "male",
+        "description": "Irish Male Teacher Voice - An Irish Adult Male Teacher speaking in conversation",
+        "use_case": "Educational"
+      },
+      "source": "https://elevenlabs.io/text-to-speech/irish-accent",
+      "library": true
+    },
+    {
+      "id": "sgk995upfe3tYLvoGcBN",
+      "name": "Labhaoise - Warm and Grounded",
+      "preview": "https://storage.googleapis.com/eleven-public-prod/database/workspace/1da06ea679a54975ad96a2221fe6530d/voices/sgk995upfe3tYLvoGcBN/GGzXaNBilHvICIdHpzUd.mp3",
+      "labels": {
+        "accent": "Irish",
+        "gender": "female",
+        "description": "Labhaoise - A casual Irish woman's voice is that is warm and grounded with a lilting rhythm. Great for conversations or stories.",
+        "use_case": "Conversational"
+      },
+      "source": "https://elevenlabs.io/text-to-speech/irish-accent",
+      "library": true
+    },
+    {
+      "id": "gUbIduqGzBP438teh4ZA",
+      "name": "Lewis - Friendly, Calm, and Full",
+      "preview": "https://storage.googleapis.com/eleven-public-prod/database/user/9Y6QmfOsHeb9SGME9yIaZZ1fL6J2/voices/gUbIduqGzBP438teh4ZA/pTouXDgDTb71QCIE48no.mp3",
+      "labels": {
+        "accent": "Scottish",
+        "gender": "male",
+        "description": "Lewis - Calm Scottish Male - Young and calm Scottish Male. Perfect for voiceovers and audiobooks.",
+        "use_case": "Narration"
+      },
+      "source": "https://elevenlabs.io/text-to-speech/scottish-accent",
+      "library": true
+    },
+    {
+      "id": "9yzdeviXkFddZ4Oz8Mok",
+      "name": "Lutz - Chuckling, Giggly and Cheerful",
+      "preview": "https://storage.googleapis.com/eleven-public-prod/custom/voices/9yzdeviXkFddZ4Oz8Mok/uip7HIrjnhVsdCoqjtes.mp3",
+      "labels": {
+        "accent": "American",
+        "gender": "male",
+        "description": "Lutz Laugh - Chuckling and Giggly - Young American male voice cheerfully cracking up. Perfect for humorous dialogues and happy characters. Voice was created reading jokes and funny literature.",
+        "use_case": ""
+      },
+      "source": "https://elevenlabs.io/voice-library/playful",
+      "library": true
+    },
+    {
+      "id": "kOvUpYLYS0rKGldsKcD1",
+      "name": "Maeve - Soft Irish female ",
+      "preview": "https://storage.googleapis.com/eleven-public-prod/database/user/pPO7l7UZeBUuocSFZT8lQPkucPf2/voices/kOvUpYLYS0rKGldsKcD1/BHhq7ThFF1G2uRvUYIV1.mp3",
+      "labels": {
+        "accent": "Irish",
+        "gender": "female",
+        "description": "Maeve is a soft, warm Irish female voice designed for storytelling, audiobooks, and comforting narration. With a gentle Irish accent and natural melodic flow, this voice is ideal for bedtime stories, folklore,  podcasts, and immersive audio experiences. Calm, expressive, and reassuring, Maeve brings warmth and authentic Irish charm to every story, making listeners feel safe, welcome, and deeply engaged.",
+        "use_case": "Narration"
+      },
+      "source": "https://elevenlabs.io/text-to-speech/irish-accent",
+      "library": true
+    },
+    {
+      "id": "E393dkE75hqtz1LO2aEJ",
+      "name": "Megan - Light and Clear",
+      "preview": "https://api.us.elevenlabs.io/v1/voices/E393dkE75hqtz1LO2aEJ/previews/audio?payload=eyJ2b2ljZV9zb3VyY2UiOiJjdXN0b20iLCJ1c2VyX2lkIjoiY1hOUGF2UFJ0SU1zNzk0eUN5ZnNBZ0RtV096MiIsImZpbGVuYW1lIjoiMzQ4MTA4NGEtNTQ5OS00Njc1LTg5YmItZDdlNGZmM2M0M2FiLm1wMyIsInRpbWVzdGFtcCI6MTc5MjgyODgwMDAwMDAwMH0%3D",
+      "labels": {
+        "accent": "Northern Irish",
+        "gender": "unspecified",
+        "description": "Megan - An AI voice of a young Northern Irish girl captures the warm, melodic tones and distinct lilt of the region, bringing a sense of charm and authenticity to interactions. This voice could be used in a variety of applications, such as virtual assistants, educational platforms, storytelling apps, and customer service, offering a friendly, relatable experience. Its unique accent adds character and cultural richness, enhancing engagement in both local and global contexts.",
+        "use_case": "Social Media"
+      },
+      "source": "https://elevenlabs.io/text-to-speech/irish-accent",
+      "library": true
+    },
+    {
+      "id": "8SNzJpKT62Cqqqe8Injx",
+      "name": "Michael - Soft and Calm",
+      "preview": "https://api.us.elevenlabs.io/v1/voices/8SNzJpKT62Cqqqe8Injx/previews/audio?payload=eyJ2b2ljZV9zb3VyY2UiOiJjdXN0b20iLCJ3b3Jrc3BhY2VfaWQiOiJlY2VhYzcyZmE2MWI0ZTljOWYwMGRjOTk5YzVjNDg2OSIsImZpbGVuYW1lIjoic2dadThRYW82MUR1ZzRkbzhpWEIubXAzIiwidGltZXN0YW1wIjoxNzk3MDYyNDAwMDAwMDAwfQ%3D%3D",
+      "labels": {
+        "accent": "Irish",
+        "gender": "male",
+        "description": "Michael - Soft Male Irish voice - An Irish soft male voice melodic and soothing, with a gentle lilt that carries a sense of warmth and friendliness  that can be both engaging and comforting to listeners.\r\n\r\nMichael is has a natural, storytelling charm, making the narrative feel more intimate and immersive. It can convey a range of emotions subtly, from the soft-spoken tenderness of a heartfelt moment to the quiet intensity of a suspenseful scene.",
+        "use_case": "Narration"
+      },
+      "source": "https://elevenlabs.io/text-to-speech/irish-accent",
+      "library": true
+    },
+    {
+      "id": "AeRdCCKzvd23BpJoofzx",
+      "name": "Nathaniel - Engaging, British and Calm",
+      "preview": "https://api.us.elevenlabs.io/v1/voices/AeRdCCKzvd23BpJoofzx/previews/audio?payload=eyJ2b2ljZV9zb3VyY2UiOiJjdXN0b20iLCJ3b3Jrc3BhY2VfaWQiOiI1MTRkOTRlOTI0MWM0OGU4Yjc5MDUzNzU3MjljNDM2ZiIsImZpbGVuYW1lIjoiTFI5UURVdjd3VWRGQk41eGtZNUwubXAzIiwidGltZXN0YW1wIjoxNzk3MDYyNDAwMDAwMDAwfQ%3D%3D",
+      "labels": {
+        "accent": "British",
+        "gender": "unspecified",
+        "description": "Nathaniel C - Suspense, British calm  - Nathaniel's voice has already captured the hearts of many on ElevenLabs. Building on that success, we decided to record him again, this time with a mysterious tone. This new rendition is perfect for suspenseful stories, adding depth and intrigue to thrilling narratives. Additionally, his calm and soothing delivery makes it ideal for scenarios requiring a serene and comforting voice, such as meditative content, guided relaxation, or reflective storytelling.",
+        "use_case": "Narration"
+      },
+      "source": "https://elevenlabs.io/text-to-speech/british-accent",
+      "library": true
+    },
+    {
+      "id": "Rni4NyZRvnv6RI6vRMqC",
+      "name": "Neil - Calming and Melodic",
+      "preview": "https://storage.googleapis.com/eleven-public-prod/database/workspace/6171ee8912664285ae70516f4b7e7ba3/voices/Rni4NyZRvnv6RI6vRMqC/acde74bb-de2e-4db0-920a-c7435fab9da0.mp3",
+      "labels": {
+        "accent": "Northern Irish",
+        "gender": "male",
+        "description": "Neil - A Northern Irish male voice with a low register and a calming tone and melodic rythm.",
+        "use_case": "Narration"
+      },
+      "source": "https://elevenlabs.io/text-to-speech/irish-accent",
+      "library": true
+    },
+    {
+      "id": "L1aJrPa7pLJEyYlh3Ilq",
+      "name": "Oliver - Clean, British and Steady",
+      "preview": "https://storage.googleapis.com/eleven-public-prod/database/user/T7bhqxLyENgRaSgfnqhPa6vPSID2/voices/L1aJrPa7pLJEyYlh3Ilq/AwAwPn2G1wujoh4o4RGM.mp3",
+      "labels": {
+        "accent": "British",
+        "gender": "unspecified",
+        "description": "Oliver Haddington - A mature voice which is warm and kind with just a hint of whimsical humor wrapped in a distinctly indistinct British accent. ",
+        "use_case": "Narration"
+      },
+      "source": "https://elevenlabs.io/text-to-speech/british-accent",
+      "library": true
+    },
+    {
+      "id": "qwaVDEGNsBllYcZO1ZOJ",
+      "name": "Patrick - Engaging and Warm",
+      "preview": "https://storage.googleapis.com/eleven-public-prod/database/user/KTa76nXaIidZHLHMJdUUmjIvxl72/voices/qwaVDEGNsBllYcZO1ZOJ/b5f2ca62-a071-4d7b-8ec5-c9843c07ba73.mp3",
+      "labels": {
+        "accent": "Irish",
+        "gender": "male",
+        "description": "Patrick - Engaging Irish storyteller  - An engaging, clear, warm and trustworthy Irish male voice. Perfect for Informative Videos.",
+        "use_case": "Educational"
+      },
+      "source": "https://elevenlabs.io/text-to-speech/irish-accent",
+      "library": true
+    },
+    {
+      "id": "9Ft9sm9dzvprPILZmLJl",
+      "name": "Patrick International",
+      "preview": "https://storage.googleapis.com/eleven-public-prod/database/user/wJJvXY6NcPXqUshhgrZWYNpqhWC2/voices/9Ft9sm9dzvprPILZmLJl/r8hIj3z20ZajJ8djrHh0.mp3",
+      "labels": {
+        "accent": "Australian",
+        "gender": "unspecified",
+        "description": "Australian",
+        "use_case": "Educational"
+      },
+      "source": "https://elevenlabs.io/text-to-speech/british-accent",
+      "library": true
+    },
+    {
+      "id": "E8tAm6nkbW2yKYAJLVXH",
+      "name": "Peter - Clear, Expressive and Warm",
+      "preview": "https://storage.googleapis.com/eleven-public-prod/database/user/vDhuoN9U8ocCezuvtF9i7YH9s6I2/voices/E8tAm6nkbW2yKYAJLVXH/88x3RT90XQnFW9mXnt3d.mp3",
+      "labels": {
+        "accent": "Northern Irish",
+        "gender": "male",
+        "description": "Northern Irish Peter - A Young male from Northern Ireland, with a calm relaxing and warm tone. Perfect voice for narration, tutorials or podcast readings. Very clear Northern Irish voice with a slight irish accent. Smooth and moderately paced, ideal for instructional and conversational purposes. Professional tone with a balanced pitch, making it versatile for both casual and formal settings.",
+        "use_case": "Narration"
+      },
+      "source": "https://elevenlabs.io/text-to-speech/irish-accent",
+      "library": true
+    },
+    {
+      "id": "InE4naNnowIxWA78Z5kE",
+      "name": "Piper Monroe - Engaging Podcast Host",
+      "preview": "https://api.us.elevenlabs.io/v1/voices/InE4naNnowIxWA78Z5kE/previews/audio?payload=eyJ2b2ljZV9zb3VyY2UiOiJjdXN0b20iLCJ1c2VyX2lkIjoiSWtSelc4TlV1T1NlYktuVUdGU2xMZFV5MkUyMyIsImZpbGVuYW1lIjoiSzRjRllwYkpRc1oxM21jVWtOaW8ubXAzIiwidGltZXN0YW1wIjoxNzk3MDYyNDAwMDAwMDAwfQ%3D%3D",
+      "labels": {
+        "accent": "Scottish",
+        "gender": "female",
+        "description": "Piper Monroe - A professional Scottish female voice with a gentle and engaging tone, suitable for narrations and storytelling.",
+        "use_case": "Narration"
+      },
+      "source": "https://elevenlabs.io/text-to-speech/scottish-accent",
+      "library": true
+    },
+    {
+      "id": "IJpdpIDF9zP8GMGKf42c",
+      "name": "Raymond Baxter - Authentic and Kind",
+      "preview": "https://storage.googleapis.com/eleven-public-prod/XukmCpvAlvVKta2rCUydSVmFWMf1/voices/IJpdpIDF9zP8GMGKf42c/8c0ffc15-2887-4c6b-afb2-9b3060140265.mp3",
+      "labels": {
+        "accent": "Scottish",
+        "gender": "male",
+        "description": "Raymond Baxter - A middle-aged Scottish male speaking in a conversational voice.",
+        "use_case": "Conversational"
+      },
+      "source": "https://elevenlabs.io/text-to-speech/scottish-accent",
+      "library": true
+    },
+    {
+      "id": "hmMWXCj9K7N5mCPcRkfC",
+      "name": "Rory - Natural, Warm and Lively",
+      "preview": "https://storage.googleapis.com/eleven-public-prod/database/workspace/1da06ea679a54975ad96a2221fe6530d/voices/hmMWXCj9K7N5mCPcRkfC/p1ZEJWYCCLVegTokk8KC.mp3",
+      "labels": {
+        "accent": "Irish",
+        "gender": "male",
+        "description": "Rory - Irish Male - A young-adult, Dublin voice with natural warmth and lively energy. His casual, conversational tone carries an authentic Irish lilt without overdoing it. Perfect for podcasts, narration, and friendly explainers where you need a relatable voice that keeps listeners engaged.",
+        "use_case": "Conversational"
+      },
+      "source": "https://elevenlabs.io/text-to-speech/irish-accent",
+      "library": true
+    },
+    {
+      "id": "NYC9WEgkq1u4jiqBseQ9",
+      "name": "Russell - Dramatic British TV",
+      "preview": "https://storage.googleapis.com/eleven-public-prod/custom/voices/NYC9WEgkq1u4jiqBseQ9/cK07157YMomRml8se448.mp3",
+      "labels": {
+        "accent": "British",
+        "gender": "unspecified",
+        "description": "Fast paced, deep & serious British Documentary Narrator for dramatic subjects. For TV, News, Radio, YouTube & Social Media.",
+        "use_case": "Entertainment"
+      },
+      "source": "https://elevenlabs.io/text-to-speech/british-accent",
+      "library": true
+    },
+    {
+      "id": "19STyYD15bswVz51nqLf",
+      "name": "Samara X - Warm, Trustworthy and Clear",
+      "preview": "https://storage.googleapis.com/eleven-public-prod/database/workspace/65ce3d25b2034bf0b490a868052eff08/voices/19STyYD15bswVz51nqLf/zl9HbPmiEEiOdhvLunad.mp3",
+      "labels": {
+        "accent": "British",
+        "gender": "female",
+        "description": "Samara X - An elegant yet relaxed British accent female voice that is warm, clear, trustworthy, thoughtful and engaging. Ideal for international projects that educate, explain, motivate or inspire.\r\n",
+        "use_case": "Social Media"
+      },
+      "source": "https://elevenlabs.io/text-to-speech/british-accent",
+      "library": true
+    },
+    {
+      "id": "ztnpYzQJyWffPj1VC5Uw",
+      "name": "Sean - Authentic, Proud and Confident",
+      "preview": "https://storage.googleapis.com/eleven-public-prod/database/user/feEym2GpjtR3eSyK1MP4WwIeIFs1/voices/ztnpYzQJyWffPj1VC5Uw/b3def21c-9421-4a3e-a2e7-15627fe96930.mp3",
+      "labels": {
+        "accent": "Scottish",
+        "gender": "male",
+        "description": "Bravefart - Scottish accent of a middle-aged man.",
+        "use_case": "Conversational"
+      },
+      "source": "https://elevenlabs.io/text-to-speech/scottish-accent",
+      "library": true
+    },
+    {
+      "id": "LrLmdJKFulHhIm3zTngO",
+      "name": "Seán - Deep and Clear",
+      "preview": "https://storage.googleapis.com/eleven-public-prod/FG7dU9NIboS54uFBPEQQCsASmrE2/voices/LrLmdJKFulHhIm3zTngO/6ed1cdb1-06ec-4f1e-82d9-db9a2eec8292.mp3",
+      "labels": {
+        "accent": "Irish",
+        "gender": "male",
+        "description": "Seán - Middle-aged Irish Male with a deep, clear and charming accent. Great for audiobooks and storytelling.",
+        "use_case": "Narration"
+      },
+      "source": "https://elevenlabs.io/text-to-speech/irish-accent",
+      "library": true
+    },
+    {
+      "id": "Yb3ZTfswWNw4bvhJ05Fx",
+      "name": "Simon - Balanced, Casual and Calm",
+      "preview": "https://api.us.elevenlabs.io/v1/voices/Yb3ZTfswWNw4bvhJ05Fx/previews/audio?payload=eyJ2b2ljZV9zb3VyY2UiOiJjdXN0b20iLCJ1c2VyX2lkIjoiWHpZZEtjcm1ybmgzMURBNXllN3JlSEpRREFzMiIsImZpbGVuYW1lIjoiMWQyNzEzMzgtZjdiNi00NjgyLTg2ZjgtOGMyNGYxN2JiNzYxLm1wMyIsInRpbWVzdGFtcCI6MTc5NzA2MjQwMDAwMDAwMH0%3D",
+      "labels": {
+        "accent": "Scottish",
+        "gender": "male",
+        "description": "Scottish Simon - A Scottish male, perfect for telling stories or talking about facts..",
+        "use_case": "Narration"
+      },
+      "source": "https://elevenlabs.io/text-to-speech/scottish-accent",
+      "library": true
+    },
+    {
+      "id": "NOpBlnGInO9m6vDvFkFC",
+      "name": "Spuds Oxley",
+      "preview": "https://storage.googleapis.com/eleven-public-prod/database/workspace/64971298bfc24086b69026970a21f1f9/voices/NOpBlnGInO9m6vDvFkFC/M4xySW4rr1SbAKKwMAtI.mp3",
+      "labels": {
+        "accent": "American",
+        "gender": "unspecified",
+        "description": "American",
+        "use_case": "Conversational"
+      },
+      "source": "https://elevenlabs.io/text-to-speech/british-accent",
+      "library": true
+    },
+    {
+      "id": "MAtmRHIz5Rtcz1Y9FSNZ",
+      "name": "The Bubbly Rebel",
+      "preview": "https://storage.googleapis.com/eleven-public-prod/database/workspace/1da06ea679a54975ad96a2221fe6530d/voices/MAtmRHIz5Rtcz1Y9FSNZ/24646d15-5cb3-452e-a5e6-6b7ce46f8cd4.mp3",
+      "labels": {
+        "accent": "American",
+        "gender": "female",
+        "description": "An energetic young woman in her early 20s with a bright, clear voice and a neutral American accent. She speaks rapidly with infectious enthusiasm, her pitch rising and falling dramatically as she gets excited. Her tone is irreverent and bold, with a hint of Valley Girl inflection that makes her sound both cheeky and endearing. Perfect audio quality with crisp articulation despite her fast pace.",
+        "use_case": ""
+      },
+      "source": "https://elevenlabs.io/voice-library/cheeky",
+      "library": true
+    },
+    {
+      "id": "p9hJB1njf1z05bL7uPWb",
+      "name": "The Charming Trickster",
+      "preview": "https://storage.googleapis.com/eleven-public-prod/database/workspace/1da06ea679a54975ad96a2221fe6530d/voices/p9hJB1njf1z05bL7uPWb/df2f85ec-8666-4c3c-8f6d-cbb7368a6779.mp3",
+      "labels": {
+        "accent": "British",
+        "gender": "male",
+        "description": "A playful and mischievous young adult male with a smooth, mid-pitched voice and a slight British accent. He speaks at a quick, animated pace with frequent changes in inflection, as if constantly suppressing laughter. His tone is teasing and confident, with a natural charm that makes even his most impish comments sound endearing. Studio quality recording with perfect audio clarity.",
+        "use_case": ""
+      },
+      "source": "https://elevenlabs.io/voice-library/cheeky",
+      "library": true
+    },
+    {
+      "id": "8A2NH8E6XYHyyUxJFrqT",
+      "name": "The Cheeky Trickster",
+      "preview": "https://storage.googleapis.com/eleven-public-prod/database/workspace/1da06ea679a54975ad96a2221fe6530d/voices/8A2NH8E6XYHyyUxJFrqT/aa8d3575-194e-40dd-a7d1-006e39fda07f.mp3",
+      "labels": {
+        "accent": "British",
+        "gender": "male",
+        "description": "A young adult male with a playful, impish quality to his voice. Mid-to-high pitched with a quick, energetic delivery. He speaks with a slight British accent and has a naturally teasing, cheeky tone. His voice carries a constant undercurrent of barely suppressed laughter, as if he's always on the verge of pulling a prank. The pacing is quick and bouncy, with sudden shifts in volume for comedic effect. Perfect audio quality with clear, crisp articulation despite the rapid delivery.",
+        "use_case": ""
+      },
+      "source": "https://elevenlabs.io/voice-library/mischievous",
+      "library": true
+    },
+    {
+      "id": "eTu8LowfroE2oDY2txDd",
+      "name": "The Sweet Saboteur",
+      "preview": "https://storage.googleapis.com/eleven-public-prod/database/workspace/1da06ea679a54975ad96a2221fe6530d/voices/eTu8LowfroE2oDY2txDd/ab1b074e-bfb5-4ffc-97f7-b0a134662d51.mp3",
+      "labels": {
+        "accent": "American",
+        "gender": "female",
+        "description": "A middle-aged woman with a warm, honeyed voice that drips with false sweetness. Her tone is melodious and sing-song, but there's a subtle edge of mischief underneath. She speaks at a measured pace with perfect enunciation, like a kindergarten teacher who's secretly planning chaos. Her pitch is medium-high with occasional drops into a conspiratorial whisper. Southern American accent adds to the deceptive charm. Studio-quality recording with pristine clarity.",
+        "use_case": ""
+      },
+      "source": "https://elevenlabs.io/voice-library/mischievous",
+      "library": true
+    },
+    {
+      "id": "h6KQljhczjnVVe1mh1Pg",
+      "name": "The Wily Old Rascal",
+      "preview": "https://storage.googleapis.com/eleven-public-prod/database/workspace/1da06ea679a54975ad96a2221fe6530d/voices/h6KQljhczjnVVe1mh1Pg/0ef58a85-67ee-4817-8432-1ccdf50b77e8.mp3",
+      "labels": {
+        "accent": "Irish",
+        "gender": "male",
+        "description": "An elderly man with a gravelly, weathered voice full of wry humor. His delivery is slow and deliberate, with perfect comedic timing. He has a thick Irish accent and speaks in a low, rumbling tone that occasionally breaks into wheezy chuckles. His voice carries the wisdom of age but uses it exclusively for mischievous purposes. There's a constant twinkle of amusement in his tone, as if he's perpetually entertained by his own schemes. High-quality audio with rich, warm tones.",
+        "use_case": ""
+      },
+      "source": "https://elevenlabs.io/voice-library/mischievous",
+      "library": true
+    },
+    {
+      "id": "zhqwEJnIn9nJv0L8nUkS",
+      "name": "Tom - Expressive and Engaging",
+      "preview": "https://api.us.elevenlabs.io/v1/voices/zhqwEJnIn9nJv0L8nUkS/previews/audio?payload=eyJ2b2ljZV9zb3VyY2UiOiJjdXN0b20iLCJ1c2VyX2lkIjoiNnEwM01BZE42RFNOR2dWTnhhdVJ4WU5LOHhJMiIsImZpbGVuYW1lIjoiN0F3OUVsOHZvUmxKTlR1OHNOVm8ubXAzIiwidGltZXN0YW1wIjoxNzk3MDYyNDAwMDAwMDAwfQ%3D%3D",
+      "labels": {
+        "accent": "Irish",
+        "gender": "unspecified",
+        "description": "The Irish Story Teller - An expressive story telling voice with excitement and breath catching highs and lows!",
+        "use_case": "Narration"
+      },
+      "source": "https://elevenlabs.io/text-to-speech/irish-accent",
+      "library": true
+    },
+    {
+      "id": "7CScCch223calySR0pXy",
+      "name": "Ralph (your selected voice)",
+      "preview": null,
+      "labels": {
+        "accent": "Not yet loaded",
+        "gender": "unspecified",
+        "description": "Your selected voice. Add Ralph to My Voices in ElevenLabs and reconnect to load his account details.",
+        "use_case": ""
+      },
+      "source": "https://elevenlabs.io/app/voice-library",
+      "library": true,
+      "userSelected": true
+    }
+  ],
+  "sources": [
+    "https://elevenlabs.io/text-to-speech/british-accent",
+    "https://elevenlabs.io/text-to-speech/scottish-accent",
+    "https://elevenlabs.io/text-to-speech/irish-accent",
+    "https://elevenlabs.io/voice-library/cheeky",
+    "https://elevenlabs.io/voice-library/playful",
+    "https://elevenlabs.io/voice-library/mischievous"
+  ],
+  "failures": []
+}
