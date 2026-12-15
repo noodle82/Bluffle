@@ -1,31 +1,22 @@
 {
-  "release": 39,
-  "baseRelease": 38,
-  "audioFiles": 0,
+  "release": 40,
+  "baseRelease": 39,
+  "mediaUploads": 0,
   "files": [
     {
-      "path": "app.js",
-      "action": "replace",
-      "bytes": 79552,
-      "sha256": "3b1a7d3638762fc7faaac3790cd6f457e94edd8ac9439210fcab0b032a8c5afd"
-    },
-    {
       "path": "index.html",
-      "action": "replace",
-      "bytes": 7304,
-      "sha256": "4a7a5f1fcdde94b32fb60ec292543d0c0e0f3ab2d4dea17cf302df6b5074227e"
+      "bytes": 7574,
+      "sha256": "006b8330e72917f894f8cb930b5532e449e5db029f1afca6cb8961dd682bd1f4"
     },
     {
       "path": "style.css",
-      "action": "replace",
-      "bytes": 19297,
-      "sha256": "c7511075b5fe3d439135be3ba2cb8d44aba1ee73dfa3e15ddb5c789fd8b9a542"
+      "bytes": 19840,
+      "sha256": "e15b9099b67e4526a7b7066d139902398039ad14d065a278a56d81d96851b71d"
     },
     {
       "path": "sw.js",
-      "action": "replace",
-      "bytes": 4032,
-      "sha256": "fb0bee4cb47764fe0b320e61e1ede82c9760348f02a2f90cd9a57093f1b6a937"
+      "bytes": 4070,
+      "sha256": "f91abef388b38132bd6f91e737741b07a021e85aed2916856f1c5b594c2bf0ee"
     }
   ]
 }
