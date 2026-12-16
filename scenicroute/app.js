@@ -1343,7 +1343,7 @@ $("learnName").addEventListener('click',()=>{
  if(ScenicSpeech.matchOne(transcript,players.filter(n=>n!==target),false,namePronunciations)!==null){$("micHint").textContent='That pronunciation already matches another player. Try a distinct nickname.';return;}
  const key=ScenicSpeech.normal(target);namePronunciations[key]=[...new Set([...(namePronunciations[key]||[]),transcript])].slice(-6);localStorage.setItem('scenic-name-pronunciations',JSON.stringify(namePronunciations));$("learnName").hidden=true;$("micHint").textContent='Pronunciation saved for '+target+'. Test it again to check.';
 });
-$("testMusic").addEventListener('click',()=>{cancelAudio();unlockHost();if(!musicLevel){musicLevel=.25;$("musicLevel").value='25';ScenicSoundtrack.setLevel(musicLevel);savePrefs();}$("musicHint").textContent='Listen for three short beeps, then a longer, higher beep.';ScenicSoundtrack.countdown(audioContext,Date.now()+6000,()=>!run,message=>{$("musicHint").textContent=message;});});
+$("testMusic").addEventListener('click',()=>{cancelAudio();unlockHost();if(!musicLevel){musicLevel=.25;$("musicLevel").value='25';ScenicSoundtrack.setLevel(musicLevel);savePrefs();}$("musicHint").textContent='Listen for three warm pulses as the music fades, then a soft finishing tone.';ScenicSoundtrack.countdown(audioContext,Date.now()+6000,()=>!run,message=>{$("musicHint").textContent=message;});});
 $("autoplay").checked=true;
 $("autoVoice").addEventListener("change",()=>{requestVoice=$("autoVoice").checked;savePrefs();if(!requestVoice)stopRecognition();$("micHint").textContent=requestVoice?"Test voice scoring before you set off.":"Manual scoring selected.";});
 $("start").addEventListener("click",startShow);

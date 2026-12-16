@@ -2,9 +2,9 @@
 // Bundled elevator music. Every track shares the same four-beep ending.
 window.ScenicSoundtrack=(()=>{
  const tracks=[
-  {id:'lobby',label:'Lobby jazz · Lobby Time',url:'./audio/music/elevator-lobby-v1.mp3'},
-  {id:'bossa',label:'Bossa lounge · Bossa Antigua',url:'./audio/music/elevator-bossa-v1.mp3'},
-  {id:'classic',label:'Classic elevator · Local Forecast',url:'./audio/music/elevator-classic-v1.mp3'}
+  {id:'lobby',label:'Lobby jazz · Lobby Time',url:'./audio/music/elevator-lobby-v4.mp3'},
+  {id:'bossa',label:'Bossa lounge · Bossa Antigua',url:'./audio/music/elevator-bossa-v4.mp3'},
+  {id:'classic',label:'Classic elevator · Local Forecast',url:'./audio/music/elevator-classic-v4.mp3'}
  ];
  let context,active=[],job,musicLevel=.25,serial=0,lastMusicDeadline=0,musicPlayer,signalPlayer,musicPlaying=false,primed=false,lastError='',trackIndex=0,lastGameTrack=-1;
  const currentUrl=()=>tracks[trackIndex].url;
@@ -31,7 +31,7 @@ window.ScenicSoundtrack=(()=>{
   oscillator.onended=()=>{active=active.filter(item=>item!==source);oscillator.disconnect();overtone.disconnect();gain.disconnect();colour.disconnect();};
  }
  function stop(){serial++;clearTimeout(job);job=null;musicPlaying=false;musicPlayer?.pause();signalPlayer?.pause();for(const item of active){try{item.oscillator.stop();item.overtone.stop();}catch{}}active=[];}
- function ending(ctx){if(Math.abs(Date.now()-lastMusicDeadline)<350)return 150;context=ctx;if(!context)return 0;note(context.currentTime+.015,990,.85,.055);return 900;}
+ function ending(ctx){if(Math.abs(Date.now()-lastMusicDeadline)<350)return 150;context=ctx;if(!context)return 0;note(context.currentTime+.015,554.365,.38,.035);return 430;}
  function theme(ctx){context=ctx;const now=context.currentTime+.02;[0,2,3,5].forEach((n,i)=>note(now+i*.16,phrase[n],.42,.045));return 950;}
  function countdown(ctx,deadline,isValid,onIssue=()=>{}){
   stop();context=ctx;
