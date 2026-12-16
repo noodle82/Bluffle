@@ -2,15 +2,48 @@
 const $ = id => document.getElementById(id);
 const colors = ["#8148c5","#258a6e","#db6f41","#416abf","#b64f90","#937127","#118996","#806457"];
 const spotTargets = [
- "a pink car", "an orange car", "a yellow car", "a green car", "a purple car",
- "a double-decker bus", "a road sign with an animal on it", "a bright yellow van",
- "a tractor", "a red postbox", "an ice cream van", "a dog looking out of a car window",
- "a car with a bicycle on the back", "a blue house", "a bridge", "a caravan",
- "a motorbike", "a wind turbine", "a horse in a field", "sheep in a field",
- "an emergency vehicle", "a car wash", "a convertible", "a vehicle carrying a canoe"
+ "a pink car",
+ "an orange car",
+ "a yellow car",
+ "a green car",
+ "a purple car",
+ "a double-decker bus",
+ "a road sign with an animal on it",
+ "a bright yellow van",
+ "a tractor",
+ "a red postbox",
+ "an ice cream van",
+ "a dog looking out of a car window",
+ "a car with a bicycle on the back",
+ "a blue house",
+ "a caravan",
+ "a motorbike",
+ "a wind turbine",
+ "a horse in a field",
+ "sheep in a field",
+ "an emergency vehicle",
+ "a car wash",
+ "a convertible",
+ "a vehicle carrying a canoe",
+ "a red van",
+ "a blue van",
+ "a lorry",
+ "a bus stop",
+ "a zebra crossing",
+ "a playground",
+ "a church tower",
+ "a pond",
+ "a dog being walked",
+ "a bicycle",
+ "a train"
 ];
 const spotPoints = 5;
 const spotCheckInterval = 3*60*1000;
+function shuffledSpotTargets(previousTarget,skippedTargets=new Set()) {
+ const targets=shuffle(spotTargets.filter(target=>!skippedTargets.has(target)));
+ if(targets.length>1&&targets[0]===previousTarget)targets.push(targets.shift());
+ return targets;
+}
 const modes = [
  ["random","Surprise me","A mix picked for your journey"],
  ["playlist","Choose our games","Pick one favourite or a whole session"]
@@ -21,6 +54,7 @@ const prefs = readPrefs();
 let players = prefs.players, mode = "random", selected = [];
 const longerGames=new Set();
 const playerAges=new Map(Object.entries(prefs.ages).filter(([,age])=>parseAge(age)!==undefined).map(([key,age])=>[key,parseAge(age)]));
+let editingPlayerIndex=null;
 let run = null, timer = null, clockTimer = null, phaseSerial = 0, recognition = null, recognitionTimer = null, audioContext, speechToken = 0;
 let audioEnabled = prefs.audio, requestVoice = prefs.voice, hostVoice = prefs.hostVoice || "";
 let musicLevel=typeof prefs.musicLevel==="number"?prefs.musicLevel:.35;
@@ -116,17 +150,35 @@ function updateTripSummary() {
  $("tripInfo").textContent=rounds+(estimated&&count?' · about '+journeyLabel(minutes):'')+" · "+players.length+" "+(players.length===1?"player":"players");
  $("startError").textContent="";
 }
+function seatIllustration() {
+ return '<svg class="seat-art" viewBox="0 0 150 118" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M31 17q44-9 88 0l10 56q2 17-17 25H38Q19 90 21 73z" fill="var(--seat-color)" stroke="#6d5576" stroke-width="2"/><path d="M39 22q36-5 72 0l8 53q-44 7-88 0z" fill="#fff" opacity=".7"/><path d="M35 79q40 6 80 0l-4 17H39z" fill="var(--seat-color)" stroke="#6d5576" stroke-width="2"/><path d="M66 95v8m18-8v8" stroke="#a397ad" stroke-width="3"/><rect x="56" y="101" width="38" height="11" rx="5" fill="var(--seat-color)" stroke="#6d5576" stroke-width="2"/></svg>';
+}
 function showPlayers() {
  const testing=$("nameToTest").value;$("nameToTest").innerHTML=players.map(name=>`<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`).join('');if(players.includes(testing))$("nameToTest").value=testing;
  $("crewCount").textContent=players.length+" aboard";
  const occupied=players.map((p,i)=>{
-  const initials=p.trim().split(/\s+/).slice(0,2).map(word=>Array.from(word)[0]||'').join('').toLocaleUpperCase('en-GB');
-  return `<div class="player car-seat" style="--seat-color:${colors[i]}"><button class="remove" data-remove="${i}" aria-label="Remove ${escapeHtml(p)}">×</button><span class="seat-avatar" aria-hidden="true">${escapeHtml(initials)}</span><span class="player-label">${escapeHtml(p)}</span><label class="seat-age"><span>Age</span><input class="age-input" data-age="${i}" type="number" min="0" max="120" step="1" inputmode="numeric" placeholder="—" value="${playerAges.get(cleanName(p))??""}" aria-label="${escapeHtml(p)}’s age"></label></div>`;
+  const age=playerAges.get(cleanName(p));
+  return `<div class="player car-seat" style="--seat-color:${colors[i]}"><button type="button" class="seat-person" data-edit-player="${i}" aria-label="Edit ${escapeHtml(p)}${age===undefined?'':', age '+age}">${seatIllustration()}<span class="seat-caption"><span class="player-label">${escapeHtml(p)}</span><span class="seat-age">${age===undefined?'Add age':'Age '+age}</span></span></button></div>`;
  });
- const capacity=Math.min(8,Math.max(4,Math.ceil((players.length+1)/2)*2));
- const empty=Array.from({length:capacity-players.length},()=>'<button type="button" class="car-seat empty-seat" data-add-seat aria-label="Add a player to the car"><span class="empty-seat-plus" aria-hidden="true">+</span><span>Add player</span></button>');
+ const capacity=Math.min(8,Math.max(2,Math.ceil(players.length/2)*2));
+ const empty=Array.from({length:capacity-players.length},()=>`<button type="button" class="car-seat empty-seat" data-add-seat aria-label="Add a player to the car" style="--seat-color:#ded6e6">${seatIllustration()}<span class="seat-caption"><span class="empty-seat-plus" aria-hidden="true">+</span></span></button>`);
  $("players").innerHTML=[...occupied,...empty].join('');
+ $("addPlayer").hidden=players.length>=8;
  savePrefs(); showPlan();
+}
+function openPlayerEditor(index=null) {
+ editingPlayerIndex=index;
+ const name=index===null?'':players[index];
+ if(name===undefined)return;
+ $("playerForm").hidden=false;$("playerForm").setAttribute('aria-label',index===null?'Add someone to the car':'Edit '+name);
+ $("playerName").value=name;$("playerAge").value=index===null?'':playerAges.get(cleanName(name))??'';
+ $("savePlayer").textContent=index===null?'Add to car':'Save';$("removePlayer").hidden=index===null;
+ $("playerError").textContent='';$("playerName").focus();
+ $("playerForm").scrollIntoView({block:'nearest',behavior:'smooth'});
+}
+function closePlayerEditor() {
+ const previous=editingPlayerIndex;editingPlayerIndex=null;$("playerForm").hidden=true;$("playerError").textContent='';
+ ($('players').querySelector(`[data-edit-player="${previous}"]`)||$("addPlayer")).focus({preventScroll:true});
 }
 function announce(text) { $("announce").textContent=text; }
 function cancelAudio() {
@@ -397,7 +449,7 @@ function spotAnnouncement() {
  return notices.length?notices.join(" ")+" ":"";
 }
 function spotPanel() {
- return `${ScenicSpotterArt.render(activeSpot(),"spot-panel-art")}<strong>Spot ${escapeHtml(activeSpot())}</strong><p>Who saw it first? · ${spotPoints} points</p><div class="point-names">${run.names.map((name,i)=>`<button class="button yellow" data-action="found${i}">${escapeHtml(name)}</button>`).join("")}</div>`;
+ return `${ScenicSpotterArt.render(activeSpot(),"spot-panel-art")}<strong>Spot ${escapeHtml(activeSpot())}</strong><p>Who saw it first? · ${spotPoints} points</p><div class="point-names">${run.names.map((name,i)=>`<button class="button yellow" data-action="found${i}">${escapeHtml(name)}</button>`).join("")}</div><button type="button" class="outline" data-action="skipSpot">Skip this target</button><p class="small">Won’t find it on this journey? Skip it, or say “skip spotter”.</p>`;
 }
 const firstAnswerGames = new Set(["noise","animal","shout","clues","finale"]);
 function isThrees() { return current().game.id==="threes"; }
@@ -501,7 +553,7 @@ function paint() {
   artwork="spotter";label=`SPOTTER CHECK · ${spotPoints} POINTS`;title=`Has anyone spotted ${activeSpot()}?`;
   intro=voiceScoringEnabled()?"Say a name, or say “not yet”.":"Tap a name, or choose Still looking.";
   content=`<div class="scoreButtons">${run.names.map((name,i)=>button(escapeHtml(name),"found"+i,true)).join("")}</div>`+
-   actions(button("Still looking","spotNo"))+
+   actions(button("Still looking","spotNo"),button("Skip this target","skipSpot"))+
    `<div id="voiceStatus" class="hint" role="status">${escapeHtml(run.voiceStatus||"")}</div>`;
  } else if(run.phase==="spotResult"){
   artwork="spotter";label="SPOTTER CHALLENGE";title=run.spotResult;
@@ -534,7 +586,7 @@ function paint() {
 
  updateListeningIndicator();
  if(run.paused||run.promptReading||run.scoreReading&&run.phase==="score"){
-  const blocked=run.paused?["repeat","skipRound"]:run.promptReading?["clue","reveal"]:["turnYes","turnNo","skipPoint","matchDone"];
+  const blocked=run.paused?["repeat","skipRound","skipSpot"]:run.promptReading?["clue","reveal"]:["turnYes","turnNo","skipPoint","matchDone"];
   $("stage").querySelectorAll("[data-action]").forEach(el=>{if(blocked.includes(el.dataset.action)||((run.paused||run.scoreReading&&run.phase==="score")&&/^(point|matchPick|found|missed)[0-7]$/.test(el.dataset.action)))el.disabled=true;});
  }
  if(focused){
@@ -644,7 +696,8 @@ function startShow() {
  if(!players.length){$("startError").textContent="Add at least one player to start.";return;}
  cancelAudio();stopRecognition();updateHostStatus(false);unlockHost();armClips();
  const started=Date.now();
- run={mode,minutes,names:[...players],scores:players.map(()=>0),awards:[],rounds:buildRounds(spotOnly?plan:games,mode),ri:0,ci:0,serial:0,phase:"intro",clues:0,auto:$("autoplay").checked,started,paused:false,voiceStatus:"",chapterDone:new Set(),voiceBlocked:false,spotEnabled,spotOnly,spotEndsAt:started+minutes*60000,spots:spotEnabled?[spotTargets[0],...shuffle(spotTargets.slice(1))]:[],spotIndex:0,spotCheckAt:started,panel:null,matchPicks:new Set(),spotNotice:spotEnabled?`Spotter challenge! First to spot ${spotTargets[0]} gets five points. Keep looking while we play.`:""};
+ const spots=spotEnabled?shuffledSpotTargets():[];
+ run={mode,minutes,names:[...players],scores:players.map(()=>0),awards:[],rounds:buildRounds(spotOnly?plan:games,mode),ri:0,ci:0,serial:0,phase:"intro",clues:0,auto:$("autoplay").checked,started,paused:false,voiceStatus:"",chapterDone:new Set(),voiceBlocked:false,spotEnabled,spotOnly,spotEndsAt:started+minutes*60000,spots,skippedSpots:new Set(),spotIndex:0,spotCheckAt:started,panel:null,matchPicks:new Set(),spotNotice:spotEnabled?`Spotter challenge! First to spot ${spots[0]} gets five points. Keep looking while we play.`:""};
  document.body.classList.add("playing");$("setup").hidden=true;$("stage").hidden=false;window.scrollTo(0,0);
  prepareNameAudio();
 }
@@ -801,6 +854,7 @@ async function listenForSpotter(serial,retry=false) {
  startListening(async (transcript,alternatives)=>{
   if(!valid(serial))return;
   if(playCommand(transcript)==='pause'){pause();return;}
+  if(['skipSpot','skip'].includes(playCommand(transcript))){skipSpot();return;}
   const words=cleanName(transcript);
   if(/^(no|nope|not yet|nothing yet|no one|nobody|still looking|skip)$/.test(words)){continueAfterSpot();return;}
   const match=spokenScore(words.replace(/ (?:spotted|saw|found) it$/,""),run.names,true,alternatives);
@@ -821,17 +875,39 @@ function continueAfterSpot() {
  const resume=run.spotResume;run.spotResume=null;
  resume?.();
 }
+function advanceSpotTarget() {
+ run.spotIndex++;
+ if(run.spotIndex>=run.spots.length){
+  run.spots=shuffledSpotTargets(run.spots.at(-1),run.skippedSpots);
+  run.spotIndex=0;
+ }
+}
+function skipSpot() {
+ if(!run?.spotEnabled||run.paused||['final','spotResult'].includes(run.phase))return;
+ (run.skippedSpots??=new Set()).add(activeSpot());
+ run.panel=null;run.spotCheckAt=Date.now();
+ if(!spotTargets.some(target=>!run.skippedSpots.has(target))){
+  run.spotEnabled=false;run.spotNotice='';
+  announce('All spotter targets skipped. Spotter is off for the rest of this journey.');
+  if(run.spotOnly){finish();return;}
+  if(run.phase==='spot'){transition('spotResult');continueAfterSpot();}else paint();
+  return;
+ }
+ advanceSpotTarget();
+ run.spotNotice=`New spotter challenge. Look out for ${activeSpot()}.`;
+ announce(`Target skipped. Look out for ${activeSpot()}.`);
+ if(run.phase==='spot'){
+  run.spotResult='Target skipped';
+  const serial=transition('spotResult');
+  say(spotAnnouncement()).then(()=>{if(valid(serial)&&(run.auto||run.spotOnly))timerFor(3,continueAfterSpot);});
+ }else if(run.spotOnly)watchSpotter();
+ else paint();
+}
 function awardSpot(index) {
  if(!run?.spotEnabled||!run.names[index]||run.phase==="final"||run.phase==="spotResult")return;
  if(run.phase!=="spot"&&run.panel!=="spot")return;
  run.scores[index]+=spotPoints;
- run.spotIndex++;
- if(run.spotIndex>=run.spots.length){
-  const last=run.spots.at(-1);
-  run.spots=shuffle(spotTargets);
-  if(run.spots[0]===last)run.spots.push(run.spots.shift());
-  run.spotIndex=0;
- }
+ advanceSpotTarget();
  run.panel=null;run.spotCheckAt=Date.now();
  run.spotResult=`${spotPoints} points to ${run.names[index]}!`;
  run.spotNotice=`Well spotted, ${run.names[index]}. Five points to ${run.names[index]}. New spotter challenge. Look out for ${activeSpot()}.`;
@@ -1004,7 +1080,7 @@ function startListening(onResult,onFailure) {
  let active;
  try{active=new Recognition();}catch{onFailure("unavailable");return;}
  recognition=active;active.lang="en-GB";active.interimResults=false;active.maxAlternatives=5;
- try{if('phrases' in active&&window.SpeechRecognitionPhrase)active.phrases=[...(run?.names||players),'pause','repeat','next question'].map(name=>new SpeechRecognitionPhrase(name,8));}catch{}
+ try{if('phrases' in active&&window.SpeechRecognitionPhrase)active.phrases=[...(run?.names||players),'pause','repeat','next question','skip spotter','skip this target'].map(name=>new SpeechRecognitionPhrase(name,8));}catch{}
  const finish=(callback,value,alternatives=[])=>{
   if(recognition!==active)return;
   stopRecognition();callback(value,alternatives);
@@ -1045,6 +1121,7 @@ async function requestRecognition(retry=false) {
   if(!valid(serial))return;
   const command=playCommand(transcript);
   if(command==='pause'){pause();return;}
+  if(command==='skipSpot'){skipSpot();if(valid(serial))requestRecognition();return;}
   if(command==="repeat"){askScore();return;}
   if(["skip","next","round"].includes(command)){award([]);return;}
   const names=match?transcript.replace(/,\s*(?:and\s+)?/gi," and "):transcript;
@@ -1056,6 +1133,7 @@ async function requestRecognition(retry=false) {
 function playCommand(transcript) {
  const text=cleanName(transcript).replace(/^(?:hey )?(?:host|scenic route) /,"").replace(/ please$/,"");
  if(/^(pause|pause game|pause the game|have a breather|take a break)$/.test(text))return 'pause';
+ if(/^(?:skip (?:the |this |that )?(?:spotter|target)|next (?:spotter|target)|change (?:the |this )?(?:spotter|target))$/.test(text))return 'skipSpot';
  if(/^(again|repeat|repeat that|repeat question|repeat the question|say it again|play it again|play that again|replay)$/.test(text))return "repeat";
  if(/^(next|next question|next challenge)$/.test(text))return "next";
  if(/^(skip|skip it|skip this|skip question|skip this question|skip the question)$/.test(text))return "skip";
@@ -1071,6 +1149,7 @@ function listenForPlayCommand(serial) {
   if(winner?.length===1){scorePlayer(winner[0]);return;}
   const command=playCommand(transcript);
   if(command==='pause')pause();
+  else if(command==='skipSpot'||run.phase==='spotWatch'&&['skip','next'].includes(command)){skipSpot();continueListening();}
   else if(run.phase==='spotWatch'){if(command==='repeat')replayHost();else continueListening();}
   else if(command==="repeat")replayHost();
   else if(command==="round"||((command==="skip"||command==="next")&&current().game.id==="tennis"))nextRound();
@@ -1229,41 +1308,27 @@ $("playerForm").addEventListener("submit",e=>{
  e.preventDefault();
  const name=$("playerName").value.trim();
  if(!cleanName(name)){$("playerError").textContent="Enter a name with a letter or number.";return;}
- if(players.some(p=>cleanName(p)===cleanName(name))){$("playerError").textContent="That player is already in the car.";return;}
- if(players.length>=8){$("playerError").textContent="The car seats eight players.";return;}
+ if(players.some((p,i)=>i!==editingPlayerIndex&&cleanName(p)===cleanName(name))){$("playerError").textContent="That player is already in the car.";return;}
+ if(editingPlayerIndex===null&&players.length>=8){$("playerError").textContent="The car seats eight players.";return;}
  const value=$("playerAge").value;
  const age=parseAge(value);
  if(value&&age===undefined){$("playerError").textContent="Enter a whole-number age from 0 to 120.";return;}
- if(age!==undefined)playerAges.set(cleanName(name),age);
- players.push(name);$("playerName").value="";$("playerAge").value="";$("playerError").textContent="";showPlayers();
+ if(editingPlayerIndex===null)players.push(name);
+ else {playerAges.delete(cleanName(players[editingPlayerIndex]));players[editingPlayerIndex]=name;}
+ if(age!==undefined)playerAges.set(cleanName(name),age);else playerAges.delete(cleanName(name));
+ showPlayers();closePlayerEditor();
+});
+$("addPlayer").addEventListener('click',()=>openPlayerEditor());
+$("cancelPlayer").addEventListener('click',closePlayerEditor);
+$("playerForm").addEventListener('keydown',event=>{if(event.key==='Escape'){event.preventDefault();closePlayerEditor();}});
+$("removePlayer").addEventListener('click',()=>{
+ if(editingPlayerIndex===null)return;
+ const [name]=players.splice(editingPlayerIndex,1);if(name!==undefined)playerAges.delete(cleanName(name));
+ showPlayers();closePlayerEditor();
 });
 $("players").addEventListener("click",e=>{
- if(e.target.closest("[data-add-seat]")){$("playerName").focus();$("playerForm").scrollIntoView({block:"center",behavior:"smooth"});return;}
- const button=e.target.closest("[data-remove]");if(!button)return;
- const [name]=players.splice(Number(button.dataset.remove),1);
- if(name!==undefined)playerAges.delete(cleanName(name));
- $("playerError").textContent="";showPlayers();
-});
-$("players").addEventListener("input",event=>{
- const input=event.target.closest("[data-age]");
- if(!input)return;
- const name=players[Number(input.dataset.age)];
- if(name===undefined)return;
- const key=cleanName(name), value=input.value;
- const age=parseAge(value);
- const invalid=input.validity.badInput||Boolean(value&&age===undefined);
- input.setCustomValidity(invalid?"Enter a whole-number age from 0 to 120.":"");
- $("playerError").textContent=input.validationMessage;
- if(invalid)return;
- if(age===undefined)playerAges.delete(key);
- else playerAges.set(key,age);
- savePrefs();
-});
-$("players").addEventListener("change",event=>{
- const input=event.target.closest("[data-age]");
- if(!input||input.validity.valid)return;
- input.value=playerAges.get(cleanName(players[Number(input.dataset.age)]))??"";
- input.setCustomValidity("");
+ if(e.target.closest("[data-add-seat]")){openPlayerEditor();return;}
+ const button=e.target.closest('[data-edit-player]');if(button)openPlayerEditor(Number(button.dataset.editPlayer));
 });
 $("autoVoice").checked=Boolean(Recognition&&requestVoice);
 $("autoVoice").disabled=!Recognition;
@@ -1326,7 +1391,7 @@ $("stage").addEventListener("click",e=>{
   begin:prompt, repeat:replayHost, reveal:()=>current().game.id==="tennis"?endRally():reveal(), advance:advanceChallenge,
   turnYes:()=>{if(isPlayerTurn())award([turnPlayer()]);},turnNo:()=>{if(isPlayerTurn())award([]);},
   matchDone:()=>{if(run.matchPicks.size>=2)award([...run.matchPicks]);},skipPoint:()=>award([]),
-  continueRecap:continueAfterRecap,spotNo:continueAfterSpot,spotContinue:continueAfterSpot,
+  continueRecap:continueAfterRecap,spotNo:continueAfterSpot,spotContinue:continueAfterSpot,skipSpot,
   clue:giveClue,
   nextRound,chapterNext:nextRound,skipRound:nextRound,undo:undoPoint,restart:startShow,home:goHome
  };

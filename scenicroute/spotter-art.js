@@ -52,7 +52,7 @@ window.ScenicSpotterArt=(()=>{
   'a tractor':`<path d="M12 41h51v21H12zM27 18h29v29H27z" fill="#7cbd84" stroke="#302056" stroke-width="3"/><path d="M32 23h19v19H32z" fill="#c9edfa"/><path d="M67 28v18" stroke="#302056" stroke-width="4"/>${wheel(31,63,15)}${wheel(67,68,10)}`,
   'a red postbox':scenes['a red postbox'],'an ice cream van':scenes['an ice cream van'],
   'a dog looking out of a car window':scenes['a dog looking out of a car window'],'a car with a bicycle on the back':scenes['a car with a bicycle on the back'],
-  'a blue house':scenes['a blue house'],'a bridge':scenes['a bridge with an arch'],
+  'a blue house':scenes['a blue house'],
   'a caravan':`<path d="M12 25q28-15 51 0l5 40H12z" fill="#fff2d0" stroke="#302056" stroke-width="3"/><rect x="21" y="34" width="22" height="15" rx="3" fill="#bce5f6" stroke="#302056" stroke-width="2"/><path d="M51 36h9v29h-9m17-2h13" fill="#bfb0da" stroke="#302056" stroke-width="3"/>${wheel(36,66,9)}`,
   'a motorbike':scenes['a green motorbike'],
   'a wind turbine':'<path d="M45 35v43m0-43 2-29m-2 29L17 48m28-13 25 18" stroke="#6e8699" stroke-width="6" stroke-linecap="round"/><circle cx="45" cy="35" r="5" fill="#fff" stroke="#302056" stroke-width="2"/>',
@@ -60,7 +60,17 @@ window.ScenicSpotterArt=(()=>{
   'sheep in a field':'<path d="M8 75q35-16 75 0" fill="#98cc98"/><path d="M27 53v20m25-20v20" stroke="#302056" stroke-width="5"/><path d="M22 33q-10-9-12 5-9 9 1 17 3 14 16 7 13 8 20-1 17 0 16-13 3-18-13-18-9-15-19-4z" fill="#fff" stroke="#8fa99b" stroke-width="3"/><ellipse cx="65" cy="42" rx="11" ry="15" fill="#6b6577"/><circle cx="68" cy="37" r="2" fill="#fff"/>',
   'an emergency vehicle':van('#fff1b9','<path d="M18 43h31v13H18z" fill="#84b999"/><rect x="28" y="18" width="16" height="7" rx="3" fill="#7aabed"/><path d="M34 45v9m-4-5h8" stroke="#fff" stroke-width="3"/>'),
   'a car wash':scenes['a petrol station with a car wash'],'a convertible':scenes['a convertible with its roof down'],
-  'a vehicle carrying a canoe':scenes['a vehicle carrying a canoe']
+  'a vehicle carrying a canoe':scenes['a vehicle carrying a canoe'],
+  'a red van':van('#e87884'),'a blue van':van('#78aee2'),
+  'a lorry':van('#78aee2','<rect x="7" y="21" width="51" height="40" rx="3" fill="#beaadf" stroke="#302056" stroke-width="3"/><path d="M15 30h34m-34 8h34m-34 8h34" stroke="#e6dbf4" stroke-width="3"/>'),
+  'a bus stop':'<path d="M48 20v58m-9 0h18" stroke="#302056" stroke-width="4"/><rect x="23" y="12" width="47" height="39" rx="5" fill="#fff4db" stroke="#302056" stroke-width="3"/><rect x="34" y="21" width="25" height="20" rx="4" fill="#e87884"/><path d="M38 25h17v8H38z" fill="#d5f5ff"/><circle cx="39" cy="40" r="3" fill="#302056"/><circle cx="54" cy="40" r="3" fill="#302056"/>',
+  'a zebra crossing':'<rect x="9" y="12" width="72" height="67" rx="4" fill="#677489"/><path d="M20 22h50v7H20zm0 13h50v7H20zm0 13h50v7H20zm0 13h50v7H20z" fill="#fff"/><path d="M13 16v57m64-57v57" stroke="#f7df85" stroke-width="2"/>',
+  'a playground':'<path d="M7 76h76" stroke="#82b78f" stroke-width="6" stroke-linecap="round"/><path d="m12 73 9-51h23l9 51M21 22l-7-8h34l-4 8" fill="none" stroke="#8e6bbb" stroke-width="4"/><path d="M27 25v30m12-30v30m-12-15h12m-12 14h12" stroke="#302056" stroke-width="2"/><path d="M39 28q-1 19 15 33l18 9" fill="none" stroke="#efae65" stroke-width="8" stroke-linecap="round"/><path d="M60 36h20m-17 0v20m13-20v20m-15 2h17" stroke="#302056" stroke-width="3"/>',
+  'a church tower':'<path d="M17 77V35h25v42zM42 77V52h31v25z" fill="#d5b7a1" stroke="#302056" stroke-width="3"/><path d="m12 35 17-20 18 20m-6 17 17-14 20 14" fill="#8b6cab" stroke="#302056" stroke-width="3"/><path d="M29 7v14m-6-9h12" stroke="#302056" stroke-width="3"/><path d="M24 77V60q6-10 12 0v17m-12-35h11v10H24m28 4h10v10H52" fill="#d2edf4" stroke="#302056" stroke-width="2"/>',
+  'a pond':'<path d="M8 65q5-24 36-24t38 24q-5 17-37 15T8 65" fill="#83cce0" stroke="#5a9fb8" stroke-width="3"/><path d="M16 53V28m-5 2v10m9-15v12m51 20V31m-5 4v12m10-16v10" stroke="#7caa71" stroke-width="3" stroke-linecap="round"/><ellipse cx="40" cy="64" rx="12" ry="5" fill="#78b889"/><path d="m41 58 5 7-9-2" fill="#83cce0"/><path d="M56 54h12m-37 19h15" stroke="#c4eef4" stroke-width="3" stroke-linecap="round"/>',
+  'a dog being walked':`<circle cx="23" cy="24" r="8" fill="#edc59a" stroke="#302056" stroke-width="2"/><path d="M23 34v25m0-16 15 5m-15-6-11 9m11 8-10 18m10-18 9 18m6-29 19 14" fill="none" stroke="#654c9b" stroke-width="4" stroke-linecap="round"/><g transform="translate(37 41) scale(.58)">${dog}</g><path d="M56 74v7m17-9v8" stroke="#704c36" stroke-width="3"/>`,
+  'a bicycle':bike(24,48),
+  'a train':`<path d="M8 73h74m-65-6-6 14m28-14-3 14m29-14 6 14" stroke="#637785" stroke-width="3"/><rect x="12" y="24" width="66" height="40" rx="7" fill="#f0b96b" stroke="#302056" stroke-width="3"/><path d="M19 31h19v16H19zm26 0h11v16H45zm17 0h10v16H62z" fill="#c9edf8" stroke="#302056" stroke-width="2"/><path d="M15 53h59" stroke="#e77c88" stroke-width="5"/><path d="M20 18h46m-34 0 7-8h12l7 8" fill="none" stroke="#302056" stroke-width="3"/>${wheel(27,65,7)}${wheel(62,65,7)}`
  };
  function render(target,className=''){
   const scenes=simple;

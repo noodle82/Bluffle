@@ -4,7 +4,8 @@ window.ScenicNarration=(()=>{
  const normal=text=>String(text).normalize('NFKC').toLocaleLowerCase('en-GB').replace(/[’‘]/g,"'").replace(/[^\p{L}\p{N}']+/gu,' ').trim();
  const assets=()=>window.SCENIC_HOST_AUDIO?.assets||{};
  const numberWords=['zero','one','two','three','four','five','six','seven','eight','nine','ten'];
- const assetFor=(key,catalogue)=>catalogue[numberWords[Number(key)]]&&/^\d{1,2}$/.test(key)?catalogue[numberWords[Number(key)]]:catalogue[key];
+ // Match spoken phrases before splitting them: "1 point" can use "One point."
+ const assetFor=(key,catalogue)=>catalogue[key.replace(/\b\d{1,2}\b/g,number=>numberWords[Number(number)]||number)]||catalogue[key];
  function arm(){
   if(player)return;
   player=new Audio('./silence.wav');player.preload='auto';player.play().catch(()=>{});

@@ -4,8 +4,8 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#281849"><meta name="description" content="Family car games you can play aloud. Pick your favourites or let the host choose games for your journey.">
 <title>Let’s Take the Scenic Route</title>
-<link rel="icon" type="image/png" href="./route-yellow-192.png"><link rel="apple-touch-icon" href="./route-yellow-192.png"><link rel="manifest" href="./manifest.webmanifest?v=19"><link rel="stylesheet" href="./style.css?v=43">
-<script defer src="./recordings.js?v=37"></script><script defer src="./games.js?v=27"></script><script defer src="./host-script.js?v=37"></script><script defer src="./host-audio.js?v=37"></script><script defer src="./narration.js?v=37"></script><script defer src="./spotter-art.js?v=37"></script><script defer src="./soundtrack.js?v=38"></script><script defer src="./speech-input.js?v=37"></script><script defer src="./app.js?v=43"></script>
+<link rel="icon" type="image/png" href="./route-yellow-192.png"><link rel="apple-touch-icon" href="./route-yellow-192.png"><link rel="manifest" href="./manifest.webmanifest?v=19"><link rel="stylesheet" href="./style.css?v=51">
+<script defer src="./recordings.js?v=37"></script><script defer src="./games.js?v=52"></script><script defer src="./host-script.js?v=52"></script><script defer src="./host-audio.js?v=37"></script><script defer src="./narration.js?v=44"></script><script defer src="./spotter-art.js?v=50"></script><script defer src="./soundtrack.js?v=38"></script><script defer src="./speech-input.js?v=37"></script><script defer src="./app.js?v=51"></script>
 </head>
 <body>
 <header class="top"><div class="wrap nav">
@@ -21,9 +21,9 @@
 <section class="planner setup-flow" id="planner" tabindex="-1">
 <section class="panel"><h2 class="setup-step"><span class="step lilac" aria-hidden="true">1</span> What shall we play?</h2><div id="modes" class="modes"></div></section>
 <section class="panel crew"><div class="crew-heading"><h2 class="setup-step"><span class="step yellow" aria-hidden="true">2</span> Who’s in the car?</h2><span id="crewCount" class="crew-count" aria-live="polite"></span></div>
-<div class="car-cabin" role="group" aria-label="Your car crew"><div class="cabin-windscreen" aria-hidden="true"><span></span></div><div id="players"></div><div class="cabin-tail" aria-hidden="true"></div></div>
-<form id="playerForm"><label class="sr" for="playerName">Player name</label><input id="playerName" maxlength="24" placeholder="Name or nickname" required><label class="sr" for="playerAge">Age in years, optional</label><input id="playerAge" class="age-input" type="number" min="0" max="120" step="1" inputmode="numeric" placeholder="Age"><button class="outline" type="submit" aria-label="Add player"><span aria-hidden="true">+</span> Add</button></form><p class="small">Add ages to tailor Trivia questions.</p><p class="small" id="playerError" role="status"></p>
-<p class="small">When the host asks, say a player’s name. A passenger can also tap to score.</p></section>
+<div class="car-cabin compact-cabin" role="group" aria-label="Your car crew. Seats face the windscreen; steering wheel on the right."><div class="cabin-windscreen" aria-hidden="true"><span class="cabin-road"></span></div><div class="cabin-dashboard" aria-hidden="true"><span class="cabin-vent"></span><img class="cabin-brand" src="./route-yellow-192.png" alt="" width="25" height="25"><svg class="cabin-steering" viewBox="0 0 48 48"><circle cx="24" cy="24" r="19"/><path d="m7 16 13 8m21-8-13 8m-4 4v15"/><circle class="steering-hub" cx="24" cy="24" r="6"/></svg></div><span class="cabin-wheel front-left" aria-hidden="true"></span><span class="cabin-wheel front-right" aria-hidden="true"></span><span class="cabin-wheel rear-left" aria-hidden="true"></span><span class="cabin-wheel rear-right" aria-hidden="true"></span><div id="players"></div><div class="cabin-tail" aria-hidden="true"></div></div>
+<button class="outline add-to-car" id="addPlayer" type="button">＋ Add someone</button><form id="playerForm" aria-label="Add someone to the car" hidden><div class="player-fields"><label class="sr" for="playerName">Player name</label><input id="playerName" maxlength="24" placeholder="Name or nickname" required><label class="sr" for="playerAge">Age in years, optional</label><input id="playerAge" class="age-input" type="number" min="0" max="120" step="1" inputmode="numeric" placeholder="Age"></div><div class="player-edit-actions"><button class="button yellow" id="savePlayer" type="submit">Add to car</button><button class="outline" id="cancelPlayer" type="button">Cancel</button><button class="remove-player" id="removePlayer" type="button" hidden>Remove</button></div></form><p class="small crew-hint">Tap a seat to edit. Ages tailor the Trivia questions.</p><p class="small" id="playerError" role="status"></p>
+</section>
 <div class="round-builder">
 <section class="panel journey-panel" id="journeyPanel" hidden>
 <div class="journey-heading"><h3><span class="step mint" aria-hidden="true">3</span> <label id="journeyHeading" for="journeyMinutes">How long have we got?</label></h3><output class="journey-value" id="journeyValue" for="journeyMinutes" aria-live="off">45 min</output></div>
@@ -37,6 +37,13 @@
 <section class="panel games-panel" id="gamePanel" tabindex="-1" hidden><h2 class="setup-step" id="gamesHeading">Add your games</h2><p id="gameHint" class="muted"></p><div id="games" class="games"></div></section>
 </div>
 <section class="tripCard" id="tripCard" hidden><p class="eyebrow">YOUR TRIP</p><h3 id="tripTitle"></h3><p id="tripInfo"></p><button class="button yellow" id="start">▶ &nbsp; Start playing</button><p id="startError" role="status"></p></section>
+
+<section class="panel pro-preview" aria-labelledby="proTitle">
+<div class="pro-heading"><h2 id="proTitle">Scenic Route <span class="pro-badge">PRO</span></h2><span class="pro-soon">Coming soon</span></div>
+<p class="pro-intro">A bigger adventure is on its way. Upgrade to Pro when it launches for more questions, more games and a whole new cast of hosts.</p>
+<ul class="pro-features"><li><strong>More questions</strong><span>Fresh packs for your favourite games.</span></li><li><strong>New characters</strong><span>Their own voices, personalities and scripts.</span></li><li><strong>More games</strong><span>New ways to play along the way.</span></li></ul>
+<button type="button" class="pro-upgrade" disabled aria-describedby="proAvailability">Upgrade to Pro</button><p id="proAvailability" class="small">You’ll be able to upgrade here when Pro launches.</p>
+</section>
 
 <details class="panel advanced-settings" id="advancedSettings"><summary>Advanced settings</summary><div class="advanced-content"><p class="small">Voice, playback and sound checks.</p>
 <label class="toggle"><input id="autoVoice" type="checkbox"> Voice controls and scoring</label>

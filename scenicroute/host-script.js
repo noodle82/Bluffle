@@ -36,7 +36,7 @@ const HOST_RULES={
  wrong:"Wrong Answers Only. I ask an ordinary question; you give me a wonderfully wrong answer. No points, no sensible explanations. If you accidentally learn something, keep it to yourself.",
  spotter:"Spotter Challenge. Keep an eye out for the target while we play. First to spot it gets five points and a fresh target. Say the spotter’s name when I check in, or a passenger can tap the target picture. The driver can concentrate on the road; we’ve got the sightseeing covered.",
  tennis:"Category Tennis. I’ll give you a category and name the starter. Go round the car in order: one new answer each, then straight to the next person. No repeats. At a surprise moment I’ll call game, set and match. Whoever’s turn it is gets caught, and everyone else scores. Keep the answers moving. Especially if the category is fruit.",
- match:"Match the Car. Think of an answer to my category, but keep it secret. On three, everybody says it together. Match at least one other person and you both get a point. Then one person tells me all the matching names. A rare occasion when having the same idea is positively encouraged.",
+ match:"Great Minds. Great minds think alike, so let’s put that to the test. Think of an answer to my category and keep it secret. On three, everybody says it together. Everyone who matches at least one other person gets a point. Then tell me all the matching names.",
  clues:"The Last Clue. I’ll give you clues one at a time. Shout when you’ve cracked it. First correct guess gets the point. Early confidence is admirable. Occasionally it’s even justified.",
  closest:"Closest Wins. Everyone says a number before I reveal the answer. Nearest guess gets the point. Then tell me whose guess was closest. Nobody needs to be exact; this is estimation with excellent company.",
  story:"Pass the Story. I’ll begin; you go round the car adding one sentence each. Keep going until I supply the ending. No points, just a story we may need to explain to somebody later.",
@@ -46,8 +46,11 @@ const HOST_RULES={
 for(const game of GAMES)if(HOST_RULES[game.id])game.intro=HOST_RULES[game.id];
 const animalDeck=GAMES.find(game=>game.id==='animal').cards;
 for(const [sound,answer] of [['horse','A horse.'],['sheep','A sheep.'],['cow','A cow.']]){
- if(RECORDINGS[sound])animalDeck.push(card('Which animal is it?',answer,8,{sound}));
+ if(RECORDINGS[sound]&&!animalDeck.some(c=>c.sound===sound))animalDeck.push(card('Which animal is it?',answer,8,{sound}));
 }
+// Sound exclusions approved during content review, 16 December 2026.
+const excludedSoundIds=new Set(["bell","knock","phone","tick","boot","laughter","ocarina","kalimba","agogo","cabasa","claves","guiro"]);
+for(const game of GAMES)game.cards=game.cards.filter(c=>!(Array.isArray(c.sound)?c.sound:[c.sound]).some(id=>excludedSoundIds.has(id)));
 const hostBags=new Map();
 function hostLine(group){
  let bag=hostBags.get(group);

@@ -3,7 +3,7 @@
  const $=id=>document.getElementById(id),esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  let bank,dirty=false,saving=false,change=0,page=0,timeout,conflict=false,storageMode='server';const size=20;
  const browserKey='scenic-question-review:'+location.origin+location.pathname;
- const ages={little:'Under 7',junior:'7–9',tween:'10–12',teen:'13–17',adult:'Adults'};
+ const ages={little:'5 and under',junior:'6–8',tween:'9–11',teen:'12–20',adult:'21+'};
  function message(text,error=false){$('saveStatus').textContent=text;$('saveStatus').dataset.error=error;}
  function changed(){dirty=true;change++;message('Changes waiting to save…');clearTimeout(timeout);timeout=setTimeout(save,800);counts();}
  function counts(){if(!bank)return;const n=status=>bank.items.filter(i=>i.status===status).length;$('counts').textContent=`${bank.items.length} entries · ${n('keep')} keep · ${n('review')} need review · ${n('remove')} removed`;}
@@ -79,6 +79,8 @@
   const groups=new Map(bank.items.map(i=>[i.game,i.group]));
   $('game').innerHTML='<option value="">All games</option>'+[...groups].map(([id,label])=>'<option value="'+esc(id)+'">'+esc(label)+'</option>').join('');
   $('origin').innerHTML='<option value="">Everything</option>'+[...new Set(bank.items.map(i=>i.origin))].map(origin=>'<option>'+esc(origin)+'</option>').join('');
+  const filters=new URLSearchParams(location.search);
+  for(const id of ['game','origin','status','age','difficulty']){const value=filters.get(id);if(value!==null&&Array.from($(id).options).some(option=>option.value===value))$(id).value=value;}
   render();message(storageMode==='browser'?'Loaded. Reviews save in this browser; export JSON to share them.':'Loaded. Changes will save on this computer.');
  }
  load().catch(error=>message(error.message,true));
