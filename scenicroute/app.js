@@ -150,20 +150,21 @@ function updateTripSummary() {
  $("tripInfo").textContent=rounds+(estimated&&count?' · about '+journeyLabel(minutes):'')+" · "+players.length+" "+(players.length===1?"player":"players");
  $("startError").textContent="";
 }
+const seatColors=['#eee6f8','#e1f0e9','#fff0d7','#e4edfb','#f7e2e9','#e3eff0','#f0ebd9','#e9e4f5'];
 function seatIllustration() {
- return '<svg class="seat-art" viewBox="0 0 150 118" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M31 17q44-9 88 0l10 56q2 17-17 25H38Q19 90 21 73z" fill="var(--seat-color)" stroke="#6d5576" stroke-width="2"/><path d="M39 22q36-5 72 0l8 53q-44 7-88 0z" fill="#fff" opacity=".7"/><path d="M35 79q40 6 80 0l-4 17H39z" fill="var(--seat-color)" stroke="#6d5576" stroke-width="2"/><path d="M66 95v8m18-8v8" stroke="#a397ad" stroke-width="3"/><rect x="56" y="101" width="38" height="11" rx="5" fill="var(--seat-color)" stroke="#6d5576" stroke-width="2"/></svg>';
+ return '<svg class="seat-art" viewBox="0 0 136 92" aria-hidden="true" focusable="false"><rect x="8" y="5" width="120" height="76" rx="18" fill="var(--seat-color)"/><rect x="25" y="75" width="86" height="14" rx="7" fill="var(--seat-color)"/></svg>';
 }
 function showPlayers() {
  const testing=$("nameToTest").value;$("nameToTest").innerHTML=players.map(name=>`<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`).join('');if(players.includes(testing))$("nameToTest").value=testing;
  $("crewCount").textContent=players.length+" aboard";
  const occupied=players.map((p,i)=>{
   const age=playerAges.get(cleanName(p));
-  return `<div class="player car-seat" style="--seat-color:${colors[i]}"><button type="button" class="seat-person" data-edit-player="${i}" aria-label="Edit ${escapeHtml(p)}${age===undefined?'':', age '+age}">${seatIllustration()}<span class="seat-caption"><span class="player-label">${escapeHtml(p)}</span><span class="seat-age">${age===undefined?'Add age':'Age '+age}</span></span></button></div>`;
+  return `<div class="player car-seat" style="--seat-color:${seatColors[i]}"><button type="button" class="seat-person" data-edit-player="${i}" aria-label="Edit ${escapeHtml(p)}${age===undefined?'':', age '+age}">${seatIllustration()}<span class="seat-caption"><span class="player-label">${escapeHtml(p)}</span><span class="seat-age">${age===undefined?'':'Age '+age}</span></span></button></div>`;
  });
- const capacity=Math.min(8,Math.max(2,Math.ceil(players.length/2)*2));
- const empty=Array.from({length:capacity-players.length},()=>`<button type="button" class="car-seat empty-seat" data-add-seat aria-label="Add a player to the car" style="--seat-color:#ded6e6">${seatIllustration()}<span class="seat-caption"><span class="empty-seat-plus" aria-hidden="true">+</span></span></button>`);
+ const capacity=Math.min(8,Math.max(4,Math.ceil((players.length+1)/2)*2));
+ const empty=Array.from({length:capacity-players.length},(_,i)=>`<button type="button" class="car-seat empty-seat" data-add-seat aria-label="Add a player to the car" style="--seat-color:${seatColors[players.length+i]}">${seatIllustration()}<span class="seat-caption"><span class="empty-seat-plus" aria-hidden="true">+</span><span class="seat-age">Tap to add</span></span></button>`);
  $("players").innerHTML=[...occupied,...empty].join('');
- $("addPlayer").hidden=players.length>=8;
+
  savePrefs(); showPlan();
 }
 function openPlayerEditor(index=null) {
@@ -174,11 +175,12 @@ function openPlayerEditor(index=null) {
  $("playerName").value=name;$("playerAge").value=index===null?'':playerAges.get(cleanName(name))??'';
  $("savePlayer").textContent=index===null?'Add to car':'Save';$("removePlayer").hidden=index===null;
  $("playerError").textContent='';$("playerName").focus();
- $("playerForm").scrollIntoView({block:'nearest',behavior:'smooth'});
+ if(!$("playerDialog").open)$("playerDialog").showModal();
+ $("playerName").focus();
 }
 function closePlayerEditor() {
- const previous=editingPlayerIndex;editingPlayerIndex=null;$("playerForm").hidden=true;$("playerError").textContent='';
- ($('players').querySelector(`[data-edit-player="${previous}"]`)||$("addPlayer")).focus({preventScroll:true});
+ const previous=editingPlayerIndex;editingPlayerIndex=null;$("playerDialog").close();$("playerForm").hidden=true;$("playerError").textContent='';
+ ($('players').querySelector(`[data-edit-player="${previous}"]`)||$('players').querySelector('[data-add-seat]')||$('players').querySelector('[data-edit-player]'))?.focus({preventScroll:true});
 }
 function announce(text) { $("announce").textContent=text; }
 function cancelAudio() {
@@ -1318,7 +1320,7 @@ $("playerForm").addEventListener("submit",e=>{
  if(age!==undefined)playerAges.set(cleanName(name),age);else playerAges.delete(cleanName(name));
  showPlayers();closePlayerEditor();
 });
-$("addPlayer").addEventListener('click',()=>openPlayerEditor());
+$("playerDialog").addEventListener('cancel',event=>{event.preventDefault();closePlayerEditor();});
 $("cancelPlayer").addEventListener('click',closePlayerEditor);
 $("playerForm").addEventListener('keydown',event=>{if(event.key==='Escape'){event.preventDefault();closePlayerEditor();}});
 $("removePlayer").addEventListener('click',()=>{

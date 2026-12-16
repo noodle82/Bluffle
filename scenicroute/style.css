@@ -138,3 +138,14 @@ body.playing>.top,body.playing>footer{display:none}
 .cabin-brand{position:absolute;left:calc(50% - 12px);top:1px;width:25px;height:25px;border-radius:6px;box-shadow:0 0 0 3px #40334e}
 .compact-cabin .seat-caption{inset:15% 11% 30%;gap:3px}.compact-cabin .car-seat .player-label{background:none;padding:0;font-size:14px;font-weight:800;letter-spacing:-.2px;line-height:1.15}.compact-cabin .seat-age{background:none;padding:0;color:#6d587c;font-size:11px;font-weight:500;line-height:1.15}
 @media(max-width:360px){.compact-cabin .car-seat .player-label{font-size:12px}.compact-cabin .seat-age{font-size:10px}}
+
+/* Approved simple seats and tap-to-add editor. */
+.compact-cabin.car-cabin{max-width:294px;padding:88px 16px 18px;margin:22px auto 0;border:2px solid var(--yellow);border-radius:49px 49px 25px 25px;background:#fffcf4;box-shadow:none}
+.compact-cabin.car-cabin::before,.compact-cabin.car-cabin::after{display:none}
+.compact-cabin .cabin-windscreen{top:12px;left:17px;right:17px;height:27px;border:0;border-radius:32px 32px 6px 6px;background:#e4f0f3;box-shadow:none}
+.compact-cabin .cabin-dashboard{top:47px;left:18px;right:18px;height:24px;border-radius:7px;background:#dedede;box-shadow:none}
+.compact-cabin .cabin-steering{width:47px;height:47px;top:-12px;right:calc(25% - 23.5px);stroke:#686868;stroke-width:4;fill:#f7f7f7;filter:none}
+.compact-cabin .cabin-wheel{width:12px;height:46px;border-radius:3px;background:#686868}
+.compact-cabin .cabin-wheel.front-left{left:-9px;top:83px}.compact-cabin .cabin-wheel.front-right{right:-9px;top:83px}.compact-cabin .cabin-wheel.rear-left{left:-9px;bottom:26px}.compact-cabin .cabin-wheel.rear-right{right:-9px;bottom:26px}
+.setup-flow .compact-cabin #players{gap:8px 9px}.compact-cabin .seat-art{width:100%;height:auto;max-height:none}.compact-cabin .seat-person{min-height:0}.compact-cabin .seat-caption,.compact-cabin .empty-seat .seat-caption{inset:12% 5% 25%;gap:5px}.compact-cabin .car-seat .player-label{font-size:15px;font-weight:650;letter-spacing:normal}.compact-cabin .seat-age{font-size:11px;color:#85728e}.compact-cabin .seat-age:empty{display:none}.compact-cabin.car-cabin .empty-seat{opacity:1}.compact-cabin .empty-seat-plus{background:none;border:0;width:auto;height:auto;font-size:22px;font-weight:400;color:#987d55}
+#playerDialog{width:calc(100% - 32px);max-width:350px;padding:24px;border:0;border-radius:20px;color:var(--ink);box-shadow:0 10px 60px #38254d33}#playerDialog::backdrop{background:#38254d55}#playerDialog h2{font-size:22px;letter-spacing:-.4px;margin:0 0 18px}#playerDialog .player-fields{grid-template-columns:minmax(0,1fr) 75px}#playerDialog input{font-size:16px;min-width:0;width:100%}#playerDialog .player-edit-actions{gap:8px}#playerDialog button{min-height:40px;padding:9px 12px;font-size:13px}#playerDialog #playerForm[hidden]{display:none}
