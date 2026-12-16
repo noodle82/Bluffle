@@ -12,14 +12,13 @@ const spotTargets = [
 const spotPoints = 5;
 const spotCheckInterval = 3*60*1000;
 const modes = [
- ["random","Surprise me","Host picks a mix + Spotter"],
- ["playlist","Build a playlist","Choose your rounds"],
- ["single","One game","Pick a favourite"]
+ ["random","Surprise me","A mix picked for your journey"],
+ ["playlist","Choose our games","Pick one favourite or a whole session"]
 ];
 const speech = window.speechSynthesis;
 const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 const prefs = readPrefs();
-let players = prefs.players, mode = "", selected = [];
+let players = prefs.players, mode = "random", selected = [];
 const longerGames=new Set();
 const playerAges=new Map(Object.entries(prefs.ages).filter(([,age])=>parseAge(age)!==undefined).map(([key,age])=>[key,parseAge(age)]));
 let run = null, timer = null, clockTimer = null, phaseSerial = 0, recognition = null, recognitionTimer = null, audioContext, speechToken = 0;
@@ -65,14 +64,18 @@ function gameArtwork(id,className) {
  const src=memory?"./mini-profile.webp":`./art/${id}.webp`;
  return `<img class="${className}${memory?" memory-art":""}" src="${src}" alt="" width="240" height="240" decoding="async">`;
 }
+function modeArtwork(id){
+ const paths={random:'<path d="m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5Z"/><path d="M20 3v4m-2-2h4"/>',playlist:'<path d="M7 7h10c3 0 5 10 3 11-2 1-4-3-5-3H9c-1 0-3 4-5 3C2 17 4 7 7 7Z"/><path d="M8 10v4m-2-2h4m6-1h.01m2 2h.01"/>'};
+ return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+paths[id]+'</svg>';
+}
 function showPlan() {
  $("gamePanel").hidden=!mode||mode==="random";$("journeyPanel").hidden=!mode||mode==="single";$("tripCard").hidden=!mode;
  $("gamesHeading").innerHTML=mode==="single"?'<span class="step peach" aria-hidden="true">3</span> Pick a game':"Add your games";
  $("start").disabled=!mode||!players.length||(mode!=="random"&&!selected.length);
- $("modes").innerHTML=modes.map(([id,label,desc])=>`<button class="mode ${mode===id?"selected":""}" aria-pressed="${mode===id}" data-mode="${id}">${label}<span>${desc}</span></button>`).join("");
+ $("modes").innerHTML=modes.map(([id,label,desc])=>`<button class="mode ${mode===id?"selected":""}" aria-pressed="${mode===id}" data-mode="${id}"><span class="mode-icon">${modeArtwork(id)}</span><span class="mode-copy"><strong>${label}</strong><span class="mode-detail">${desc}</span></span><span class="mode-check" aria-hidden="true">${mode===id?"✓":""}</span></button>`).join("");
  $("gameHint").textContent=mode==="random"?"Tap any game to play it on its own.":mode==="single"?"Pick a game to play.":"Tap once to add, again for a longer round, and a third time to remove. Spotter runs alongside your games.";
  const playlist=selected.filter(id=>id!=="spotter");
- $("games").innerHTML=GAMES.map(g=>{
+ $("games").innerHTML=GAMES.filter(game=>!game.parallel).map(g=>{
   const chosen=selected.includes(g.id);
   const longer=mode==="playlist"&&chosen&&longerGames.has(g.id);
   const settings=roundSettings(g,mode,players.length,longer);
@@ -93,29 +96,36 @@ function journeyLabel(minutes,spoken=false) {
  return [hourLabel,minuteLabel].filter(Boolean).join(" ");
 }
 function updateTripSummary() {
- const slider=$("journeyMinutes"),spotter=mode==="random"||selected.includes("spotter");
+ const slider=$("journeyMinutes"),spotter=mode==="random"||selected.includes("spotter")||selected.some(id=>DECK.get(id)&&!DECK.get(id).parallel);
  const count=mode==="random"?plannedRoundCount(lengthMinutes()):selected.filter(id=>id!=="spotter").length;
  const standalone=spotter&&count===0;
  const estimated=mode==="playlist"&&!standalone;
  const minutes=estimated?estimatePlaylistMinutes():lengthMinutes();
  const share=estimated?Math.min(1,estimatePlaylistSeconds()/7200):(minutes-Number(slider.min))/(Number(slider.max)-Number(slider.min));
  const road=$("journeyRoad");road.style.setProperty("--journey-share",share);road.classList.toggle('estimated',estimated);$("journeyPanel").classList.toggle("playlist-summary",estimated);
- slider.hidden=estimated;$("journeyHeading").textContent=estimated?"Your playlist length":"How long have we got?";
+ slider.hidden=estimated;$("journeyHeading").textContent=estimated?"Your game time":"How long have we got?";
  $("journeyHeading").htmlFor=estimated?'':"journeyMinutes";
  $("journeyValue").textContent=(estimated&&minutes?'≈ ':'')+(minutes?journeyLabel(minutes):'0 min');
  $("journeyValue").setAttribute('aria-live',estimated?'polite':'off');
  $("journeyStart").textContent=estimated?'0 min':'5 min';$("journeyEnd").textContent=estimated?'2 hrs+':'6 hrs';
- $("journeyHint").hidden=!estimated;$("journeyHint").textContent=count?'Includes the host and scoring. Pauses and chatting may make it longer.':'Add games below to build your playlist.';
- if(estimated){road.setAttribute('role','img');road.setAttribute('aria-label','Estimated playlist length: '+journeyLabel(minutes,true));}
+ $("journeyHint").hidden=!estimated;$("journeyHint").textContent=count?'Includes the host and scoring. Pauses and chatting may make it longer.':'Add games below to plan your trip.';
+ if(estimated){road.setAttribute('role','img');road.setAttribute('aria-label','Estimated play time: '+journeyLabel(minutes,true));}
  else{road.removeAttribute('role');road.removeAttribute('aria-label');slider.setAttribute("aria-valuetext",journeyLabel(minutes,true));}
- $("tripTitle").textContent=standalone?"Spotter Challenge":mode==="random"?journeyLabel(minutes)+" of games":mode==="playlist"?"Your playlist":"One game";
+ $("tripTitle").textContent=standalone?"Spotter Challenge":mode==="random"?journeyLabel(minutes)+" of games":mode==="playlist"?"Your games":"Your game";
  const rounds=standalone?journeyLabel(minutes):count+" "+(count===1?"round":"rounds")+(spotter?" + Spotter Challenge":"");
  $("tripInfo").textContent=rounds+(estimated&&count?' · about '+journeyLabel(minutes):'')+" · "+players.length+" "+(players.length===1?"player":"players");
  $("startError").textContent="";
 }
 function showPlayers() {
  const testing=$("nameToTest").value;$("nameToTest").innerHTML=players.map(name=>`<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`).join('');if(players.includes(testing))$("nameToTest").value=testing;
- $("players").innerHTML=players.map((p,i)=>`<div class="player"><span class="player-dot" style="background:${colors[i]}"></span><span class="player-label">${escapeHtml(p)}</span><input class="age-input" data-age="${i}" type="number" min="0" max="120" step="1" inputmode="numeric" placeholder="Age" value="${playerAges.get(cleanName(p))??""}" aria-label="${escapeHtml(p)}’s age"><button class="remove" data-remove="${i}" aria-label="Remove ${escapeHtml(p)}">×</button></div>`).join("");
+ $("crewCount").textContent=players.length+" aboard";
+ const occupied=players.map((p,i)=>{
+  const initials=p.trim().split(/\s+/).slice(0,2).map(word=>Array.from(word)[0]||'').join('').toLocaleUpperCase('en-GB');
+  return `<div class="player car-seat" style="--seat-color:${colors[i]}"><button class="remove" data-remove="${i}" aria-label="Remove ${escapeHtml(p)}">×</button><span class="seat-avatar" aria-hidden="true">${escapeHtml(initials)}</span><span class="player-label">${escapeHtml(p)}</span><label class="seat-age"><span>Age</span><input class="age-input" data-age="${i}" type="number" min="0" max="120" step="1" inputmode="numeric" placeholder="—" value="${playerAges.get(cleanName(p))??""}" aria-label="${escapeHtml(p)}’s age"></label></div>`;
+ });
+ const capacity=Math.min(8,Math.max(4,Math.ceil((players.length+1)/2)*2));
+ const empty=Array.from({length:capacity-players.length},()=>'<button type="button" class="car-seat empty-seat" data-add-seat aria-label="Add a player to the car"><span class="empty-seat-plus" aria-hidden="true">+</span><span>Add player</span></button>');
+ $("players").innerHTML=[...occupied,...empty].join('');
  savePrefs(); showPlan();
 }
 function announce(text) { $("announce").textContent=text; }
@@ -626,6 +636,7 @@ function buildRounds(games,tripMode,playerCount=players.length) {
 function startShow() {
  const minutes=mode==="playlist"&&selected.some(id=>id!=="spotter")?estimatePlaylistMinutes():lengthMinutes();
  const plan=prepareShow(mode,selected,minutes);
+ if(plan.length&&!plan.some(game=>game.parallel))plan.unshift(DECK.get("spotter"));
  const spotEnabled=plan.some(game=>game.parallel);
  const games=plan.filter(game=>!game.parallel);
  const spotOnly=spotEnabled&&games.length===0;
@@ -1205,7 +1216,7 @@ $("modes").addEventListener("click",e=>{
 $("games").addEventListener("click",e=>{
  const button=e.target.closest("[data-game]");if(!button)return;
  const id=button.dataset.game;
- if(mode==="random")mode="single";
+ if(mode==="random")mode="playlist";
  if(mode==="single")selected=[id];
  else if(selected.includes(id)){
   if(!DECK.get(id).parallel&&!longerGames.has(id))longerGames.add(id);
@@ -1227,6 +1238,7 @@ $("playerForm").addEventListener("submit",e=>{
  players.push(name);$("playerName").value="";$("playerAge").value="";$("playerError").textContent="";showPlayers();
 });
 $("players").addEventListener("click",e=>{
+ if(e.target.closest("[data-add-seat]")){$("playerName").focus();$("playerForm").scrollIntoView({block:"center",behavior:"smooth"});return;}
  const button=e.target.closest("[data-remove]");if(!button)return;
  const [name]=players.splice(Number(button.dataset.remove),1);
  if(name!==undefined)playerAges.delete(cleanName(name));

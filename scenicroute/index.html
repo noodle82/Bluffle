@@ -4,8 +4,8 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#281849"><meta name="description" content="Family car games you can play aloud. Pick your favourites or let the host choose games for your journey.">
 <title>Let’s Take the Scenic Route</title>
-<link rel="icon" type="image/png" href="./route-yellow-192.png"><link rel="apple-touch-icon" href="./route-yellow-192.png"><link rel="manifest" href="./manifest.webmanifest?v=19"><link rel="stylesheet" href="./style.css?v=40">
-<script defer src="./recordings.js?v=37"></script><script defer src="./games.js?v=27"></script><script defer src="./host-script.js?v=37"></script><script defer src="./host-audio.js?v=37"></script><script defer src="./narration.js?v=37"></script><script defer src="./spotter-art.js?v=37"></script><script defer src="./soundtrack.js?v=38"></script><script defer src="./speech-input.js?v=37"></script><script defer src="./app.js?v=39"></script>
+<link rel="icon" type="image/png" href="./route-yellow-192.png"><link rel="apple-touch-icon" href="./route-yellow-192.png"><link rel="manifest" href="./manifest.webmanifest?v=19"><link rel="stylesheet" href="./style.css?v=43">
+<script defer src="./recordings.js?v=37"></script><script defer src="./games.js?v=27"></script><script defer src="./host-script.js?v=37"></script><script defer src="./host-audio.js?v=37"></script><script defer src="./narration.js?v=37"></script><script defer src="./spotter-art.js?v=37"></script><script defer src="./soundtrack.js?v=38"></script><script defer src="./speech-input.js?v=37"></script><script defer src="./app.js?v=43"></script>
 </head>
 <body>
 <header class="top"><div class="wrap nav">
@@ -15,14 +15,14 @@
 </div></header>
 <main id="setup" class="wrap">
 <section class="hero setup-hero" aria-labelledby="welcomeTitle">
-<div class="hero-copy"><h1 id="welcomeTitle">Let’s take the<br><em>scenic route.</em></h1><p>Pick how to play, add your crew, and we’ll take it from there.</p><button class="button yellow" id="voicePreview" type="button">♫ Meet the host</button></div>
+<div class="hero-copy"><h1 id="welcomeTitle">Let’s take the<br><em>scenic route.</em></h1><p>Turn the journey into a family gameshow. Your host explains the games, plays the sounds and keeps score. Listen, guess, laugh—and say who won.</p><button class="button yellow" id="voicePreview" type="button">♫ Meet the host</button></div>
 <img class="setup-car-art" src="./hero.webp" alt="A yellow family car taking the scenic route through colourful countryside" width="1100" height="733" fetchpriority="high" decoding="async">
 </section>
 <section class="planner setup-flow" id="planner" tabindex="-1">
 <section class="panel"><h2 class="setup-step"><span class="step lilac" aria-hidden="true">1</span> What shall we play?</h2><div id="modes" class="modes"></div></section>
-<section class="panel crew"><h2 class="setup-step"><span class="step yellow" aria-hidden="true">2</span> Who’s playing?</h2>
-<div id="players"></div>
-<form id="playerForm"><label class="sr" for="playerName">Player name</label><input id="playerName" maxlength="24" placeholder="Add a name or nickname" required><label class="sr" for="playerAge">Age in years, optional</label><input id="playerAge" class="age-input" type="number" min="0" max="120" step="1" inputmode="numeric" placeholder="Age"><button class="outline" type="submit" aria-label="Add player">+</button></form><p class="small">Add ages to tailor Trivia questions.</p><p class="small" id="playerError" role="status"></p>
+<section class="panel crew"><div class="crew-heading"><h2 class="setup-step"><span class="step yellow" aria-hidden="true">2</span> Who’s in the car?</h2><span id="crewCount" class="crew-count" aria-live="polite"></span></div>
+<div class="car-cabin" role="group" aria-label="Your car crew"><div class="cabin-windscreen" aria-hidden="true"><span></span></div><div id="players"></div><div class="cabin-tail" aria-hidden="true"></div></div>
+<form id="playerForm"><label class="sr" for="playerName">Player name</label><input id="playerName" maxlength="24" placeholder="Name or nickname" required><label class="sr" for="playerAge">Age in years, optional</label><input id="playerAge" class="age-input" type="number" min="0" max="120" step="1" inputmode="numeric" placeholder="Age"><button class="outline" type="submit" aria-label="Add player"><span aria-hidden="true">+</span> Add</button></form><p class="small">Add ages to tailor Trivia questions.</p><p class="small" id="playerError" role="status"></p>
 <p class="small">When the host asks, say a player’s name. A passenger can also tap to score.</p></section>
 <div class="round-builder">
 <section class="panel journey-panel" id="journeyPanel" hidden>

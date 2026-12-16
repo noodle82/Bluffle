@@ -1,22 +1,28 @@
 {
-  "release": 40,
-  "baseRelease": 39,
+  "release": 43,
+  "baseRelease": 41,
+  "includesRelease42": true,
   "mediaUploads": 0,
   "files": [
     {
+      "path": "app.js",
+      "bytes": 81148,
+      "sha256": "723b325b5a86391264e05b20057ae2d3b5a77d71081248399d774dcb697df6d0"
+    },
+    {
       "path": "index.html",
-      "bytes": 7574,
-      "sha256": "006b8330e72917f894f8cb930b5532e449e5db029f1afca6cb8961dd682bd1f4"
+      "bytes": 7971,
+      "sha256": "32ab3bd86292d1a2fa5d6d03358f8b4f51bc087cd4460c46f2956a71c6703e09"
     },
     {
       "path": "style.css",
-      "bytes": 19840,
-      "sha256": "e15b9099b67e4526a7b7066d139902398039ad14d065a278a56d81d96851b71d"
+      "bytes": 24950,
+      "sha256": "78f84d7137582b3dab64075c0fbd4942497a6297dfaef37e1819d8156e4b3f95"
     },
     {
       "path": "sw.js",
       "bytes": 4070,
-      "sha256": "f91abef388b38132bd6f91e737741b07a021e85aed2916856f1c5b594c2bf0ee"
+      "sha256": "72eff0f5683467d3ad8e87769185221abbbd41ca5662709242682cb6a9af5e9c"
     }
   ]
 }
