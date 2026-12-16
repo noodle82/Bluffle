@@ -175,11 +175,10 @@ function openPlayerEditor(index=null) {
  $("playerName").value=name;$("playerAge").value=index===null?'':playerAges.get(cleanName(name))??'';
  $("savePlayer").textContent=index===null?'Add to car':'Save';$("removePlayer").hidden=index===null;
  $("playerError").textContent='';$("playerName").focus();
- if(!$("playerDialog").open)$("playerDialog").showModal();
- $("playerName").focus();
+ $("playerForm").scrollIntoView({block:'nearest',behavior:'smooth'});
 }
 function closePlayerEditor() {
- const previous=editingPlayerIndex;editingPlayerIndex=null;$("playerDialog").close();$("playerForm").hidden=true;$("playerError").textContent='';
+ const previous=editingPlayerIndex;editingPlayerIndex=null;$("playerForm").hidden=true;$("playerError").textContent='';
  ($('players').querySelector(`[data-edit-player="${previous}"]`)||$('players').querySelector('[data-add-seat]')||$('players').querySelector('[data-edit-player]'))?.focus({preventScroll:true});
 }
 function announce(text) { $("announce").textContent=text; }
@@ -1320,7 +1319,7 @@ $("playerForm").addEventListener("submit",e=>{
  if(age!==undefined)playerAges.set(cleanName(name),age);else playerAges.delete(cleanName(name));
  showPlayers();closePlayerEditor();
 });
-$("playerDialog").addEventListener('cancel',event=>{event.preventDefault();closePlayerEditor();});
+
 $("cancelPlayer").addEventListener('click',closePlayerEditor);
 $("playerForm").addEventListener('keydown',event=>{if(event.key==='Escape'){event.preventDefault();closePlayerEditor();}});
 $("removePlayer").addEventListener('click',()=>{

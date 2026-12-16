@@ -1,8 +1,8 @@
 importScripts('./local-sounds.js','./host-audio.js');
 const scopePath=new URL(self.registration.scope).pathname;
 const cachePrefix="scenic-route@"+scopePath+"@";
-const cacheName = cachePrefix+"53-"+(globalThis.SCENIC_HOST_AUDIO?.revision||'draft');
-const appFiles = ["./","./index.html","./app.js?v=53","./games.js?v=52","./recordings.js?v=37","./host-script.js?v=52","./host-audio.js?v=37","./narration.js?v=44","./spotter-art.js?v=50","./soundtrack.js?v=38","./silence.wav","./style.css?v=53","./hero.webp","./mini-profile.webp","./route-yellow-192.png","./route-yellow-512.png","./manifest.webmanifest?v=19"];
+const cacheName = cachePrefix+"54-"+(globalThis.SCENIC_HOST_AUDIO?.revision||'draft');
+const appFiles = ["./","./index.html","./app.js?v=54","./games.js?v=52","./recordings.js?v=37","./host-script.js?v=52","./host-audio.js?v=37","./narration.js?v=44","./spotter-art.js?v=50","./soundtrack.js?v=38","./silence.wav","./style.css?v=54","./hero.webp","./mini-profile.webp","./route-yellow-192.png","./route-yellow-512.png","./manifest.webmanifest?v=19"];
 const artwork=["noise","animal","defend","shout","trivia","threes","debate","wrong","spotter","tennis","match","clues","closest","story","adventure","finale","medal","break"];
 appFiles.push('./local-sounds.js',...globalThis.SCENIC_LOCAL_SOUNDS,...Object.values(globalThis.SCENIC_HOST_AUDIO?.assets||{}),...Object.values(globalThis.SCENIC_HOST_AUDIO?.voicePacks||{}).flatMap(pack=>Object.values(pack.assets||{})));
 appFiles.push('./audio/music/elevator-lobby-v1.mp3','./audio/music/elevator-bossa-v1.mp3','./audio/music/elevator-classic-v1.mp3','./audio/music/CREDITS.md');
