@@ -6,7 +6,7 @@ window.ScenicSoundtrack=(()=>{
   {id:'bossa',label:'Bossa lounge · Bossa Antigua',url:'./audio/music/elevator-bossa-v1.mp3'},
   {id:'classic',label:'Classic elevator · Local Forecast',url:'./audio/music/elevator-classic-v1.mp3'}
  ];
- let context,active=[],job,musicLevel=.35,serial=0,lastMusicDeadline=0,musicPlayer,signalPlayer,musicPlaying=false,primed=false,lastError='',trackIndex=0,lastGameTrack=-1;
+ let context,active=[],job,musicLevel=.25,serial=0,lastMusicDeadline=0,musicPlayer,signalPlayer,musicPlaying=false,primed=false,lastError='',trackIndex=0,lastGameTrack=-1;
  const currentUrl=()=>tracks[trackIndex].url;
  function players(){if(!musicPlayer){musicPlayer=new Audio(currentUrl());musicPlayer.preload='auto';signalPlayer=new Audio('./audio/ui/listen.wav');signalPlayer.preload='auto';}return musicPlayer;}
  function setTrack(id){stop();trackIndex=Math.max(0,tracks.findIndex(track=>track.id===id));if(musicPlayer){musicPlayer.src=currentUrl();musicPlayer.load();}}
@@ -52,6 +52,6 @@ window.ScenicSoundtrack=(()=>{
    if(player.readyState>=1)begin();else{player.addEventListener('loadedmetadata',begin,{once:true});player.load();}
   },Math.max(0,deadline-Date.now()-30000));
  }
- function setLevel(value){const next=Number(value);musicLevel=Number.isFinite(next)?Math.max(0,Math.min(1,next)):.35;if(musicPlayer)musicPlayer.volume=musicLevel;if(!musicLevel)stop();}
+ function setLevel(value){const next=Number(value);musicLevel=Number.isFinite(next)?Math.max(0,Math.min(1,next)):.25;if(musicPlayer)musicPlayer.volume=musicLevel;if(!musicLevel)stop();}
  return {stop,ending,theme,countdown,setLevel,setTrack,nextTrack,tracks,preload,arm,signal,get url(){return currentUrl();},status:()=>({level:musicLevel,track:tracks[trackIndex].id,error:lastError,playing:musicPlaying&&!musicPlayer?.paused})};
 })();

@@ -57,7 +57,7 @@ const playerAges=new Map(Object.entries(prefs.ages).filter(([,age])=>parseAge(ag
 let editingPlayerIndex=null;
 let run = null, timer = null, clockTimer = null, phaseSerial = 0, recognition = null, recognitionTimer = null, audioContext, speechToken = 0;
 let audioEnabled = prefs.audio, requestVoice = prefs.voice, hostVoice = prefs.hostVoice || "";
-let musicLevel=typeof prefs.musicLevel==="number"?prefs.musicLevel:.35;
+let musicLevel=typeof prefs.musicLevel==="number"?prefs.musicLevel:.25;
 const allHostPacks=window.SCENIC_HOST_AUDIO?.voicePacks||{};
 const testingHost=window.SCENIC_HOST_AUDIO?.testingVoiceId;
 const hostPacks=testingHost&&allHostPacks[testingHost]?{[testingHost]:allHostPacks[testingHost]}:allHostPacks;
@@ -86,12 +86,12 @@ function parseAge(value) {
 function readPrefs() {
  try {
   const p=JSON.parse(localStorage.getItem("scenic-prefs")||"null");
-  if (p && Array.isArray(p.players)) return {players:p.players.filter(x=>typeof x==="string").slice(0,8),ages:p.ages&&typeof p.ages==="object"&&!Array.isArray(p.ages)?p.ages:{},audio:p.audio!==false,voice:p.scoreMode!=="manual",hostVoice:typeof p.hostVoice==="string"?p.hostVoice:"",musicLevel:typeof p.musicLevel==="number"?(p.musicSettingsVersion!==2&&p.musicLevel===.7?.35:Math.max(0,Math.min(1,p.musicLevel))):.35,recordedHost:typeof p.recordedHost==="string"?p.recordedHost:""};
+  if (p && Array.isArray(p.players)) return {players:p.players.filter(x=>typeof x==="string").slice(0,8),ages:p.ages&&typeof p.ages==="object"&&!Array.isArray(p.ages)?p.ages:{},audio:p.audio!==false,voice:p.scoreMode!=="manual",hostVoice:typeof p.hostVoice==="string"?p.hostVoice:"",musicLevel:typeof p.musicLevel==="number"?((p.musicSettingsVersion!==3&&p.musicLevel===.35||!p.musicSettingsVersion&&p.musicLevel===.7)?.25:Math.max(0,Math.min(1,p.musicLevel))):.25,recordedHost:typeof p.recordedHost==="string"?p.recordedHost:""};
  } catch {}
  return {players:["Mum","Dad"],ages:{},audio:true,voice:true,auto:true};
 }
 function savePrefs() {
- try { localStorage.setItem("scenic-prefs",JSON.stringify({players,ages:Object.fromEntries(playerAges),audio:audioEnabled,scoreMode:requestVoice?"voice":"manual",hostVoice,musicLevel,musicSettingsVersion:2,recordedHost})); } catch {}
+ try { localStorage.setItem("scenic-prefs",JSON.stringify({players,ages:Object.fromEntries(playerAges),audio:audioEnabled,scoreMode:requestVoice?"voice":"manual",hostVoice,musicLevel,musicSettingsVersion:3,recordedHost})); } catch {}
 }
 function gameArtwork(id,className) {
  const memory=id==="memory";
@@ -788,7 +788,7 @@ function reveal(result="") {
 async function finishTogether(answer) {
  const serial=transition("answer");
  if(!await narrate(serial,answer))return;
- if(valid(serial)&&run.auto)timerFor(3,advanceChallenge);
+ if(valid(serial)&&run.auto)timerFor(1.2,advanceChallenge);
 }
 function scorePlayer(index) {
  if(run.phase==="score"){if(!isPlayerTurn()&&!isMatch())award([index]);return;}
@@ -977,7 +977,7 @@ function award(indices,answerLead="") {
  const serial=transition("roundEnd");
  announce(run.lastResult);
  const reaction=indices.length&&run.awards.length%3===0?hostLine("success"):"";
- narrate(serial,answerLead,run.lastResultSpeech,isThrees()?run.scoreReveal:"",reaction).then(done=>{if(done&&run.auto)timerFor(isPlayerTurn()?2:4,advanceChallenge);});
+ narrate(serial,answerLead,run.lastResultSpeech,isThrees()?run.scoreReveal:"",reaction).then(done=>{if(done&&run.auto)timerFor(isPlayerTurn()?.8:1.2,advanceChallenge);});
 }
 function canUndoPoint() {
  const last=run.awards.at(-1);
@@ -1343,7 +1343,7 @@ $("learnName").addEventListener('click',()=>{
  if(ScenicSpeech.matchOne(transcript,players.filter(n=>n!==target),false,namePronunciations)!==null){$("micHint").textContent='That pronunciation already matches another player. Try a distinct nickname.';return;}
  const key=ScenicSpeech.normal(target);namePronunciations[key]=[...new Set([...(namePronunciations[key]||[]),transcript])].slice(-6);localStorage.setItem('scenic-name-pronunciations',JSON.stringify(namePronunciations));$("learnName").hidden=true;$("micHint").textContent='Pronunciation saved for '+target+'. Test it again to check.';
 });
-$("testMusic").addEventListener('click',()=>{cancelAudio();unlockHost();if(!musicLevel){musicLevel=.35;$("musicLevel").value='35';ScenicSoundtrack.setLevel(musicLevel);savePrefs();}$("musicHint").textContent='Listen for three short beeps, then a longer, higher beep.';ScenicSoundtrack.countdown(audioContext,Date.now()+6000,()=>!run,message=>{$("musicHint").textContent=message;});});
+$("testMusic").addEventListener('click',()=>{cancelAudio();unlockHost();if(!musicLevel){musicLevel=.25;$("musicLevel").value='25';ScenicSoundtrack.setLevel(musicLevel);savePrefs();}$("musicHint").textContent='Listen for three short beeps, then a longer, higher beep.';ScenicSoundtrack.countdown(audioContext,Date.now()+6000,()=>!run,message=>{$("musicHint").textContent=message;});});
 $("autoplay").checked=true;
 $("autoVoice").addEventListener("change",()=>{requestVoice=$("autoVoice").checked;savePrefs();if(!requestVoice)stopRecognition();$("micHint").textContent=requestVoice?"Test voice scoring before you set off.":"Manual scoring selected.";});
 $("start").addEventListener("click",startShow);
