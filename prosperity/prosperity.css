@@ -152,7 +152,7 @@ input,select,.primary,.secondary{border-radius:9px}
 .pilot-lights i.lit{background:#fff6c5;border-color:#ffec9e;box-shadow:0 0 7px 2px #fff0a4}
 .machine-panel{position:relative;margin:3px 0 4px;padding:clamp(7px,2vw,19px) clamp(2px,1.35vw,13px) 6px;border:1px solid #bd885266;border-radius:6px 6px 9px 9px;background:linear-gradient(180deg,#12090593,#a063331c 45%,#180f0ca8);box-shadow:inset 0 2px 7px #1a0d09}
 .player-plate{max-width:94%;width:max-content;margin:0 auto clamp(7px,2vw,13px);padding:4px 13px;border:1px solid #efc481;border-radius:4px;background:linear-gradient(#edcb86,#b88a4e);color:#2c2017;text-align:center;font:700 clamp(1.04rem,4.8vw,1.72rem)/1 var(--display);letter-spacing:0;overflow-wrap:anywhere;box-shadow:0 3px 4px #160d09}
-.reel-bank{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) minmax(0,1.19fr);gap:clamp(2px,.92vw,8px);padding:clamp(3px,.9vw,7px);border:1px solid #efc482;border-radius:7px;background:linear-gradient(130deg,#ca9651,#553519 60%,#d9aa66);box-shadow:0 4px 7px #140b07,inset 0 0 0 1px #432711}
+.reel-bank{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(2px,.92vw,8px);padding:clamp(3px,.9vw,7px);border:1px solid #efc482;border-radius:7px;background:linear-gradient(130deg,#ca9651,#553519 60%,#d9aa66);box-shadow:0 4px 7px #140b07,inset 0 0 0 1px #432711}
 .reel{min-width:0;overflow:hidden;border:1px solid #46311c;border-radius:3px;background:#261b12;text-align:center}
 .reel-label{display:block;min-height:1.7em;padding:4px 0;color:#f3d597;font-weight:700;text-transform:uppercase;font-size:clamp(.47rem,1.55vw,.7rem);letter-spacing:.035em}
 .reel-window{position:relative;height:var(--reel-height);display:grid;place-items:center;overflow:hidden;background:linear-gradient(#ba9b69,#f3e3bf 22%,#fff3d6 52%,#e5cea1 79%,#a78858);box-shadow:inset 0 0 8px #41271355}
@@ -166,10 +166,6 @@ input,select,.primary,.secondary{border-radius:9px}
 .reel-icon--job::after{inset:7% 32% 69%;border:1px solid;border-radius:2px 2px 0 0}
 .reel-icon--home::before{inset:42% 15% 5%;border:1px solid}
 .reel-icon--home::after{inset:19% 23% 34%;border-left:1px solid;border-top:1px solid;transform:rotate(45deg)}
-.reel-icon--car::before{inset:49% 0 18%;border:1px solid;border-radius:4px 4px 2px 2px}
-.reel-icon--car::after{inset:25% 23% 52%;border:1px solid;border-bottom:0;border-radius:4px 4px 0 0}
-.reel-icon--kids::before{width:34%;aspect-ratio:1;top:2%;left:33%;border-radius:50%;border:1px solid}
-.reel-icon--kids::after{inset:50% 18% 6%;border:1px solid;border-radius:50% 50% 2px 2px}
 .reel-icon--bank::before{inset:0;content:'£';display:grid;place-items:center;border:1px solid;border-radius:50%;font:700 clamp(.7rem,2.9vw,1.22rem)/1 var(--display)}
 .reel-strip{display:none;position:absolute;inset:0 0 auto}
 .reel-strip span{display:grid;place-items:center;height:var(--reel-height);padding:2px}
@@ -242,7 +238,7 @@ button,input,select{-webkit-tap-highlight-color:transparent}
 .reveal-investment h3,.reveal-group h3{font-size:.72rem;text-transform:uppercase;letter-spacing:.09em;color:var(--accent)}
 .reveal-investment p{font-size:.87rem;margin-top:5px;color:var(--ink)}
 .reveal-investment>strong{font:700 clamp(1.15rem,4.8vw,1.75rem)/1 'DM Sans',sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
-.reveal-ledger{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+.reveal-ledger{margin-top:10px}
 .reveal-group{background:var(--panel);padding:12px 15px}
 .reveal-group h3{margin-bottom:4px}
 .reveal-group dl{margin:0}
@@ -258,7 +254,6 @@ button,input,select{-webkit-tap-highlight-color:transparent}
 .reveal-total h3{font-size:.76rem;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
 .worth-figure{display:block;color:var(--ink);font:700 clamp(2.55rem,11vw,4.65rem)/1 'DM Sans',sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.045em;margin:4px 0 6px}
 .reveal-total p{font-size:.83rem}
-.reveal-total .worth-formula{font-size:.71rem;color:var(--muted);margin-top:2px}
 .reveal-actions{position:sticky;bottom:0;z-index:2;isolation:isolate;margin:10px 0 0;padding:5px 0 calc(7px + env(safe-area-inset-bottom,0px))}
 .reveal-actions::before{content:'';position:absolute;inset:0 -2px;z-index:-1;border-radius:13px;background:linear-gradient(transparent,var(--bg) 72%);pointer-events:none}
 .reveal-beat{animation:statement-in .42s cubic-bezier(.23,.74,.25,1) both}
@@ -276,7 +271,7 @@ button,input,select{-webkit-tap-highlight-color:transparent}
 @media(prefers-reduced-motion:reduce){.reveal-beat{animation:none}}
 
 /* A satin cabinet, with dark enamel, brushed brass and ivory reels. */
-.slot-stage{border:0;background:radial-gradient(ellipse at 48% 38%,#4b382c55,transparent 69%);border-radius:0}
+.slot-stage{max-width:610px;border:0;background:radial-gradient(ellipse at 48% 38%,#4b382c55,transparent 69%);border-radius:0}
 .cabinet{
  padding:clamp(7px,1.65vw,14px);
  border-color:#503426;border-radius:43% 43% 13px 13px / 14% 14% 13px 13px;
