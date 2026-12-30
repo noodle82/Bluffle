@@ -1,0 +1,1 @@
+window.PROSPERITY_BULLETINS = {};

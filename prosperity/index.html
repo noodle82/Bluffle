@@ -1,0 +1,579 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#111714">
+<meta name="robots" content="noindex">
+<title>Prosperity</title>
+<meta name="description" content="An eight-round pass-and-play race to build the highest net worth.">
+<link rel="stylesheet" href="prosperity.css?v=1">
+</head>
+<body>
+<header class="top"><div class="frame mast"><div class="brand"><span class="monogram" aria-hidden="true">P</span>Prosperity</div><div class="status" id="status">Pass &amp; play</div></div></header>
+<main class="frame" id="app"></main>
+<script src="roulette.js"></script>
+<script src="bulletin-audio.js"></script>
+<script>
+'use strict';
+const START=1_000_000;
+const CHILD_COST=3500;
+const households=[
+ {job:'Freelance photographer', salary:24000, home:'Rented flat', housing:5500, equity:0, principal:0, car:'Classic Mini', carValue:24000, classic:true, children:0},
+ {job:'Corporate solicitor', salary:39000, home:'Mortgaged townhouse', housing:14500, equity:420000, principal:3500, car:'Family SUV', carValue:32000, classic:false, children:2},
+ {job:'Headteacher', salary:28500, home:'Mortgaged semi', housing:11500, equity:315000, principal:3000, car:'Practical estate', carValue:16000, classic:false, children:1},
+ {job:'Film producer', salary:44500, home:'Mortgaged loft', housing:17500, equity:480000, principal:3500, car:'Classic Porsche', carValue:80000, classic:true, children:3},
+ {job:'Veterinary surgeon', salary:32000, home:'Rented cottage', housing:9500, equity:0, principal:0, car:'Old Land Rover', carValue:35000, classic:true, children:1},
+ {job:'Restaurant owner', salary:38000, home:'Mortgaged terrace', housing:12500, equity:360000, principal:3000, car:'Electric hatchback', carValue:23000, classic:false, children:3},
+ {job:'Airline pilot', salary:36000, home:'Rented apartment', housing:10000, equity:0, principal:0, car:'Classic Mercedes', carValue:48000, classic:true, children:2},
+ {job:'Software engineer', salary:33000, home:'Mortgaged flat', housing:13000, equity:540000, principal:3000, car:'City runabout', carValue:11000, classic:false, children:0}
+];
+const motoring=[
+ {clue:'The classic-car sale is standing room only. Across town, the used-car forecourt is offering a free hot dog to anyone who stops.', result:'Collectors drove classic prices up 12%. Ordinary cars lost 4%.', rates:[-4,12]},
+ {clue:'A shipment of new cars missed its delivery date. The auctioneer has quietly removed several classics from tonight’s catalogue.', result:'Used cars gained 7% as buyers chased stock. Classics eased 3%.', rates:[7,-3]},
+ {clue:'Collectors have asked for another look at the restoration bills. New-car dealers have extended their sale by a week.', result:'It was a quiet week for motoring. Classics fell 5% and ordinary cars lost 4%.', rates:[-4,-5]},
+ {clue:'A television crew has been filming at the classic car club. Dealers say nearly-new cars are taking a little longer to shift.', result:'Interest in classics lifted prices 9%. Ordinary cars shed 3%.', rates:[-3,9]},
+ {clue:'A parts supplier has found a warehouse full of old spares. Newer cars are turning up in unusual numbers at auction.', result:'Cheaper repairs lifted classics 6%. Ordinary cars fell 6%.', rates:[-6,6]},
+ {clue:'The commuter train is out of service. The classic car club’s Sunday meet has been cancelled due to rain.', result:'Ordinary cars gained 8%. Classic prices stayed level.', rates:[8,0]},
+ {clue:'The council is trialling free parking for efficient cars. Collectors say this weekend’s classic sale felt rather quiet.', result:'Ordinary cars gained 4%. Classics lost 7%.', rates:[4,-7]},
+ {clue:'Several dealerships have announced a clearance weekend. A classic has just won the village’s annual hill climb.', result:'Ordinary prices slid 8%. Classics rose 5%.', rates:[-8,5]}
+];
+const netWorth=p=>p.cash+p.equity+p.carValue;
+const reelLabels=['Job','Home','Car','Children','Bank cash'];
+const redNumbers=new Set([1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36]);
+const wheelOrder=[0,32,15,19,4,21,2,25,17,34,6,27,13,36,11,30,8,23,10,5,24,16,33,1,20,14,31,9,22,18,29,7,28,12,35,3,26];
+const numberColour=n=>n===0?'Green':redNumbers.has(n)?'Red':'Black';
+const money=n=>'£'+n.toLocaleString('en-GB');
+const signed=n=>n===0?money(0):(n<0?'−':'+')+money(Math.abs(n));
+const choose=values=>values[Math.floor(Math.random()*values.length)];
+const esc=str=>String(str).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const outcome=(delta,detail)=>({delta,detail});
+const assets=['Gold','Oil','Bitcoin'];
+const bets=['Red','Black','Odd','Even','1–18','19–36'];
+const rounds=[
+ {name:'The Markets', tag:'Commodities', brief:'Buy one asset and sell it at the closing price. Put up to £300,000 on your market hunch.',
+  variants:[
+   {news:'Two tankers have stopped giving arrival dates. The central bank has ordered another safe. A major crypto exchange says withdrawals will resume shortly. It also said that on Tuesday.', paths:[{weight:.7, rates:[12,22,-38], headline:'The tankers missed their slots and the exchange missed its own deadline. The central bank would like a second safe.'},{rates:[-8,-25,31],headline:'The tankers arrived overnight and the exchange reopened. Gold dealers spent the afternoon rearranging the window.'}]},
+   {news:'The world’s biggest oil exporter has booked an evening press conference. The gold counter at the airport is unusually busy. A dog briefly became the face of a major crypto campaign this morning.', paths:[{weight:.65,rates:[16,-33,29],headline:'Oil production increased, gold found buyers, and the dog’s campaign broke the internet. The dog has declined all board seats.'},{rates:[-13,27,-35],headline:'The press conference announced cuts. Gold eased and the dog’s agent says the campaign has been “paused indefinitely”.'}]}]},
+ {name:'The Pitch Room', tag:'Sealed auction', brief:'Make one sealed bid of up to £350,000 for 20% equity. Only the highest bidder pays. Tied high bids go to a random draw. The stake is sold in this round.',
+  variants:[
+   {product:'The Apology Toaster',news:'Our toaster prints SORRY on your breakfast. A major retailer has asked whether it comes in cream. We already have one very enthusiastic marriage counsellor. I’m offering twenty percent.', paths:[{weight:.68,value:115000,headline:'The retailer bought the Apology Toaster. The first batch sold out just after Valentine’s Day.'},{value:20000,headline:'The retailer pulled out after the toaster started printing SORRY on perfectly good news.'}]},
+   {product:'The Self-Walking Slipper',news:'My slippers go and fetch themselves. One hotel chain asked me for a demonstration, although they did ask whether the slippers could manage stairs. I’m offering twenty percent.', paths:[{weight:.62,value:25000,headline:'The slippers could manage stairs. Unfortunately they could only manage them downwards.'},{value:210000,headline:'The hotel chain ordered a pair for every room. Guests have started reviewing the slippers instead of the hotel.'}]}]},
+ {name:'The Festival', tag:'Sponsorship', brief:'Sponsor the festival for £180,000 or book the headline act for £55,000. Either one booking or strong ticket demand can sell it out. One or more bookings all count towards the same line-up.',
+  variants:[
+   {act:'ABBA tribute',chance:.25,news:'There are still plenty of Saturday tickets at the village festival. An ABBA tribute act has a gap in its diary. The vicar has asked who knows how to operate a smoke machine.'},
+   {act:'The Nation’s Favourite Brass Band',chance:.64,news:'The station has added two late trains for festival weekend. The brass band’s tour bus has been seen behind the village hall. The ticket office has ordered a second roll of wristbands.'}]},
+ {name:'Seed Funding', tag:'Joint venture', brief:'Pledge up to £200,000. If the table falls short, all pledges are refunded. Hit the target and your payout depends on how the business performs.',
+  variants:[
+   {venture:'Walkies',chance:.7,news:'Walkies wants to launch a dog-walking service. The council put up new signs in the busiest park on Tuesday. The pet shop says it’s sold out of long leads, and someone has booked an entire block of lunchtime walking slots.'},
+   {venture:'Snooze Booth',chance:.36,news:'Snooze Booth wants to rent out lunchtime nap pods in the financial district. Two big banks have renewed their office leases. The council has also approved drilling outside the proposed site.'}]},
+ {name:'The Insurance Desk', tag:'Underwriting', brief:'Insure one risk. Pocket the premium and pay the claim if it happens. Each policy is settled independently, even if several of you cover the same risk.',
+  variants:[
+   {news:'The wedding venue says it’s used this horse before. The best man says he’s never ridden a horse before. At the retail park, the inflatable dinosaur is “extremely well tethered”, according to the person who tethered it.',
+    risks:[{name:'The Wedding Horse',premium:20000,claim:165000,chance:.68,hit:'The horse ate the wedding flowers, then helped itself to the table plan.',miss:'The horse behaved beautifully. The best man was asked to leave.'},{name:'Inflatable Dinosaur',premium:35000,claim:190000,chance:.44,hit:'The dinosaur cleared a roundabout and was last seen heading for the garden centre.',miss:'The dinosaur stayed exactly where it was put. Someone has nominated it for employee of the month.'}]},
+   {news:'The village has commissioned an ice sculpture for its summer fair. The weather presenter has taken her jacket off. Meanwhile, the rooftop cinema says its projector only has to last one more night.',
+    risks:[{name:'Ice Sculpture',premium:22000,claim:155000,chance:.73,hit:'The sculpture became a paddling pool before the ribbon was cut.',miss:'A surprise cloud saved the sculpture. It was briefly mistaken for the mayor.'},{name:'Rooftop Projector',premium:37000,claim:195000,chance:.32,hit:'The projector gave up during the opening titles. The audience applauded anyway.',miss:'The projector lasted through the credits. Its retirement party is on Tuesday.'}]}]},
+ {name:'The Property Ladder', tag:'Property development', theme:'property',
+  brief:'Choose one project to renovate and sell. You pay the listed cost and keep the sale proceeds. The bigger project has more upside and more to lose.',
+  variants:[
+   {news:'The council is voting on a new commuter station. The surveyor has asked to borrow a considerably longer ladder for the old cinema. The railway has already printed the timetables.', projects:['The Station Cottage','The Old Cinema'], paths:[{weight:.7, sales:[150000,310000],headline:'The station was approved. The cinema sold to a developer who called the hole in the roof a skylight.'},{sales:[83000,89000],headline:'The station was rejected. The cinema’s roof was found in a neighbouring car park.'}]},
+   {news:'The waterfront masterplan includes a fish market and, in smaller print, a possible marina. The Harbour Flat has a decent survey. The Boathouse survey came in a waterproof envelope.', projects:['The Harbour Flat','The Boathouse'], paths:[{weight:.64,sales:[132000,130000],headline:'The fish market got the go-ahead. The marina was postponed and the boathouse is still mostly a place to put buckets.'},{sales:[98000,340000],headline:'A marina operator bought the boathouse outright. The flat owner is calling the view “seasonal”.'}]},
+   {news:'A production company is scouting a village for a period drama. They like the Market Cottage. At the Old Hotel, they asked if the brown patch on the ceiling could stay in shot.', projects:['The Market Cottage','The Old Hotel'], paths:[{weight:.56,sales:[112000,325000],headline:'The crew bought the hotel to use as its set. The damp patch now has its own trailer.'},{sales:[157000,92000],headline:'The crew chose the village but rented a studio. The cottage sold, and the hotel has resumed taking bookings for the summer of 1986.'}]}
+  ]},
+ {name:'The Pop-Up Market', tag:'Split the takings', theme:'pop-up',
+  brief:'Pay £55,000 to run one stall. All stalls in the same trade split that trade’s takings equally. Read the crowd, and decide whether to follow it.',
+  variants:[
+   {news:'It’s a chilly morning at the school fair. The deputy head has taken delivery of an alarming number of paper cups. Children are queuing by the games tent, and the cake table is worryingly quiet.', trades:['Hot drinks','Games','Cakes'], paths:[{weight:.7,takings:[182000,125000,67000],headline:'The boiler at the school went out. Hot drinks flew. Three people bought cakes, all of them governors.'},{takings:[93000,166000,119000],headline:'The sun broke through. The games tent ran out of prizes and gave one child a stapler.'}]},
+   {news:'It’s sports day. The tannoy has announced a late start, the weather report says rain, and the mascot has already misplaced half its face.', trades:['Burgers','Ponchos','Merchandise'], paths:[{weight:.64,takings:[128000,173000,73000],headline:'The rain arrived sideways. Ponchos were the only thing running faster than the under-elevens.'},{takings:[172000,60000,137000],headline:'It stayed dry. The barbecue sold out and the mascot’s replacement head became the must-have souvenir.'}]},
+   {news:'A village show has asked visitors to bring cash. It has also moved the main stage next to the entrance. Someone has painted ONLY TWO LEFT on every pot at the plant stall.', trades:['Plants','Street food','Face painting'], paths:[{weight:.57,takings:[96000,170000,111000],headline:'The band played through lunch. The street-food queue briefly acquired its own postcode.'},{takings:[170000,117000,88000],headline:'The garden club cleared out the plant stalls. The face painter took early retirement after the ninth tiger.'}]}
+  ]},
+ {name:'The Casino', tag:'Roulette finale',theme:'casino',brief:'Pick a compulsory number for the casino’s £10,000 chip. A hit adds £360,000 to your pot. You may also put up to half your pre-spin net worth, limited by the cash you have, on one even-money bet. One spin settles every bet.',
+  variants:[
+   {news:'Management recognises you as extremely astute investors. We’ve told the local paper one of you might win big, so everyone must play the promotional chip. Please smile for the photographer.'},
+   {news:'The casino has put one promotional chip on the table for each of you. It has also ordered an oversized cheque. For everyone’s sake, please make it worth the cardboard.'}
+  ]}
+];
+const CASINO=rounds.length-1;
+const PROPERTY=5, POP_UP=6;
+const propertyCosts=[100000,195000];
+const stallCost=55000;
+rounds[0].variants.push({
+ news:'A cold snap has emptied the heating-oil depots. Gold buyers are holding off until the interest-rate announcement. A big pension provider is considering Bitcoin, and its board has requested a second meeting.',
+ paths:[
+  {weight:.61,rates:[-9,26,18],headline:'The cold snap stuck around, and the pension board voted yes. Gold dealers found time to clean their window.'},
+  {rates:[23,-17,-29],headline:'Warmer weather took the pressure off oil. The board bought gold instead and minuted the meeting as “surprisingly short”.'}
+ ]
+});
+rounds[1].variants.push({
+ product:'The Pocket Queue',news:'It’s a box that queues for you. A famous department store has booked a trial on its busiest Saturday. We haven’t explained what happens when two boxes meet.',
+ paths:[
+  {weight:.52,value:225000,headline:'The boxes handled the Saturday rush. The store bought the stake and asked if they could do the returns desk too.'},
+  {value:31000,headline:'Two boxes met, apologised, and stood aside for one another until closing time.'}
+ ]
+});
+rounds[2].variants.push({
+ act:'The Emergency Morris Dancers',chance:.43,news:'The festival is up against a cup final. A Morris side has called to ask if there’s a spare stage. It’s been suggested that the raffle may need a better prize than last year’s laminator.'
+});
+rounds[3].variants.push({
+ venture:'Borrow-a-Brolly',chance:.58,news:'Umbrella stands could be coming to three railway stations. The station manager says lost property is already full of umbrellas. The forecast has used the word “persistent”.',
+ success:'Umbrellas went out faster than they came back. Luckily, the railway donated most of lost property.'
+});
+rounds[4].variants.push({
+ news:'The village fete has promised a world-record sponge cake. It’s also borrowing the council’s oldest generator. The electrician asked to see a photograph of it before agreeing to come.',
+ risks:[
+  {name:'The Giant Sponge',premium:32000,claim:168000,chance:.45,hit:'The sponge developed a lean and took out the jam tent.',miss:'The sponge stood up. The judges sat down and asked for seconds.'},
+  {name:'The Fete Generator',premium:46000,claim:207000,chance:.63,hit:'The generator retired halfway through the opening speech. Some attendees called that a public service.',miss:'The generator lasted longer than the mayor’s speech. Neither has been asked back.'}
+ ]
+});
+const app=document.getElementById('app'), status=document.getElementById('status');
+let players=[], scenes=[], picks=[], turn=0, round=0, screen='setup', selected='', number=null, report=null, spinPending=false;
+let lifeTurn=0, reelTimers=[], motoringEvents=[], roundOpening=[];
+let names=['','','',''], count=3;
+let bulletinRecordings=[], narration=null;
+function progress(){
+ return `<div class="progress" style="--rounds:${rounds.length}" aria-label="Round ${round+1} of ${rounds.length}">${rounds.map((_,i)=>`<span class="${i<round?'done':i===round?'current':''}"></span>`).join('')}</div>`;
+}
+function heading(label,title,caption=''){
+ return '<div class="intro"><p class="eyebrow">'+label+'</p><h2 id="heading" tabindex="-1">'+title+'</h2>'+(caption?'<p>'+caption+'</p>':'')+'</div>';
+}
+function action(text,id='continue'){return '<button type="button" class="primary" id="'+id+'">'+text+'</button>';}
+function speechButton(){return bulletinRecordings.length||'speechSynthesis' in window?'<button type="button" class="secondary" id="read">Read aloud</button>':'';}
+function bulletin(text, title='Market bulletin'){
+ return '<section class="bulletin" aria-label="'+title+'"><p class="eyebrow">'+title+'</p><blockquote id="bulletin-text">'+esc(text)+'</blockquote><div class="controls">'+speechButton()+'</div></section>';
+}
+function setup(){
+ const playerFields=names.slice(0,count).map((name,i)=>`<label>Player ${i+1}<input type="text" maxlength="22" autocomplete="off" placeholder="Name" value="${esc(name)}"></label>`).join('');
+ return `<div class="welcome">
+  <section class="hero">
+   <div class="seal" aria-hidden="true">£</div>
+   <p class="eyebrow">2–4 players · One device</p>
+   <h1 id="heading" tabindex="-1">Prosperity</h1>
+   <p class="hero-lead">Spin for your starting life. Make your fortune over ${rounds.length} rounds.</p>
+   <p class="hero-rule">Everyone starts with £1 million in net worth. Who finishes with the most?</p>
+  </section>
+  <form id="setup" class="card setup">
+   <div class="setup-heading"><h2>Set the table</h2><label class="field">Players<select id="count">
+    ${[2,3,4].map(i=>`<option${count===i?' selected':''}>${i}</option>`).join('')}
+   </select></label></div>
+   <div class="fields">${playerFields}</div>
+   <button class="primary">Start game <span aria-hidden="true">→</span></button>
+  </form>
+ </div>`;
+}
+function threshold(){return {2:250000,3:300000,4:400000}[players.length];}
+function stakeLimit(index, player){
+ if(index===CASINO)return Math.min(player.cash,Math.floor(netWorth(player)/2));
+ const caps={0:300000,1:350000,3:200000};
+ return Math.min(player.cash,caps[index]??0);
+}
+function amountField(limit){
+ return `<section class="amount" id="amount-wrap" hidden>
+  <label class="stake-heading" for="stake-slider">Stake <output id="stake-value" for="stake-slider amount">£0</output></label>
+  <input id="stake-slider" type="range" min="0" max="${limit}" step="1" value="0" aria-valuetext="£0" aria-describedby="stake-maximum">
+  <div class="stake-scale"><span>£0</span><span id="stake-maximum">Max ${money(limit)}</span></div>
+  <label class="field exact-stake" for="amount">Exact amount (£)<input id="amount" type="number" inputmode="numeric" min="1" max="${limit}" step="1" placeholder="0"></label>
+ </section>`;
+}
+function options(items){
+ return '<div class="options" id="options">'+items.map(([key,title,desc,disabled])=>'<button type="button" class="option" data-option="'+key+'" aria-pressed="false" '+(disabled?'disabled':'')+'><strong>'+esc(title)+'</strong><small>'+esc(desc)+'</small></button>').join('')+'</div>';
+}
+function choice(){
+ const p=players[turn], s=scenes[round], r=rounds[round], cash=p.cash, pass=['pass','Sit out','Keep your cash.'];
+ const limit=stakeLimit(round,p);
+ let available='', field='';
+ if(round===0){available=options([...assets.map((x,i)=>[i,x,'Buy and sell this round.',cash===0]),pass]);field=amountField(limit);}
+ if(round===1){available=options([['bid','Bid for 20%',s.product,cash===0],pass]);field=amountField(limit);}
+ if(round===2)available=options([['sponsor','Sponsor','£180,000 · Share of festival takings.',cash<180000],['book','Book the act','£55,000 · Share of the booking fee and takings.',cash<55000],pass]);
+ if(round===3){available=options([['fund','Pledge seed money',s.venture+' needs '+money(threshold())+' from the table.',cash===0],pass]);field=amountField(limit);}
+ if(round===4)available=options([...s.risks.map((x,i)=>[i,x.name,money(x.premium)+' premium · '+money(x.claim)+' claim',cash<x.claim-x.premium]),pass]);
+ if(round===PROPERTY)available=options([...s.projects.map((name,i)=>[i,name,money(propertyCosts[i])+' renovation and purchase',cash<propertyCosts[i]]),pass]);
+ if(round===POP_UP)available=options([...s.trades.map((name,i)=>[i,name,money(stallCost)+' · Split trade takings',cash<stallCost]),pass]);
+ if(round===CASINO){
+  available='<h3>Pick your compulsory number</h3><div class="number-grid" id="numbers">'+Array.from({length:37},(_,i)=>'<button type="button" data-number="'+i+'" class="number '+numberColour(i).toLowerCase()+'" aria-pressed="false">'+i+'</button>').join('')+'</div><h3>Optional cash bet</h3>'+options([...bets.map(x=>[x,x,'Pays even money.',limit===0]),['pass','No cash bet','Play the promotional chip only.']]);
+  field=amountField(limit);
+ }
+ const extra=round===2?' The booked act is '+esc(s.act)+'.':'';
+ return heading('Private choice',esc(p.name),r.name+' · Cash '+money(cash)+' · Net worth '+money(netWorth(p)))+'<form class="card" id="choice" novalidate><p class="rule outline">'+r.brief+extra+'</p>'+available+field+'<p class="error" id="error" role="alert"></p><div class="controls"><button class="primary" id="lock" disabled>Lock in choice</button></div></form>';
+}
+function scoreboard(results){
+ const ranked=players.map((p,i)=>({p,i,worth:netWorth(p)})).sort((a,b)=>b.worth-a.worth);
+ const scale=Math.max(150000,...ranked.map(({worth})=>Math.abs(worth-START)));
+ return '<section class="card"><p class="eyebrow">Standings · highest net worth first</p><p class="sub fine">The centre line marks £1 million in starting net worth.</p>'+ranked.map(({p,i,worth},rank)=>{
+  const overall=worth-START, cls=overall<0?'loss':overall>0?'gain':'';
+  const result=results?.[i], delta=worth-roundOpening[i];
+  const detail=result?'<p class="fine">'+esc(result.detail)+' Investment '+signed(result.delta)+' · Income after bills '+signed(p.salary-p.housing-p.children*CHILD_COST)+' · Mortgage equity '+signed(p.principal)+' · Car '+signed(result.carDelta)+'.</p>':'';
+  return '<article class="score"><div class="score-top"><span>'+(rank+1)+'. '+esc(p.name)+'</span><span>'+money(worth)+'</span></div><div class="track" aria-hidden="true"><span class="bar '+cls+'" style="width:'+Math.abs(overall)*50/scale+'%"></span></div><div class="score-meta"><span>Cash '+money(p.cash)+'</span><span>Home equity '+money(p.equity)+'</span><span>Car '+money(p.carValue)+'</span><span class="'+cls+'">Overall '+signed(overall)+'</span>'+(result?'<strong class="'+(delta<0?'loss':delta>0?'gain':'')+'">This round '+signed(delta)+'</strong>':'')+'</div>'+detail+'</article>';
+ }).join('')+'</section>';
+}
+const reelFaces=[
+ ['Pilot','Chef','Vet','Coder','Teacher','Solicitor'],
+ ['Flat','Cottage','Terrace','Loft','Townhouse'],
+ ['Mini','Porsche','Estate','SUV','Mercedes'],
+ ['0','1','2','3'],
+ ['£','££','£££','BANK']
+];
+const reelJob=['Photo pro','Lawyer','Teacher','Film','Vet','Owner','Pilot','Engineer'];
+const reelHome=['Flat','Town house','Semi','Loft','Cottage','Terrace','Apt.','Flat'];
+const reelCar=['Mini','SUV','Estate','Porsche','Rover','EV','Merc.','City car'];
+function lifeReels(){
+ const p=players[lifeTurn];
+ const faces=reelLabels.map((label,i)=>{
+  const strip=[...reelFaces[i],...reelFaces[i]].map(face=>`<span>${face}</span>`).join('');
+  return `<div class="reel">
+   <span class="reel-label">${label}</span>
+   <div id="reel-${i}" class="reel-window" aria-hidden="true">
+    <div class="reel-strip">${strip}</div>
+    <div class="reel-face"><i class="reel-icon reel-icon--${['job','home','car','kids','bank'][i]}"></i><strong class="reel-hold">?</strong></div>
+   </div>
+  </div>`;
+ }).join('');
+ const ledger=reelLabels.map((label,i)=>`<div id="deal-${i}" class="deal-line" hidden><span>${label}</span><strong></strong><small></small></div>`).join('');
+ return `<section class="slot-stage">
+  <div class="slot-machine">
+   <div class="cabinet">
+    <div class="machine-crown">
+     <div class="crown-glass"><span class="crown-mark" aria-hidden="true">P</span><p class="cabinet-title">Prosperity</p></div>
+     <div class="pilot-lights" aria-hidden="true">${reelLabels.map(()=>'<i></i>').join('')}</div>
+    </div>
+    <div class="machine-panel">
+     <h2 id="heading" class="player-plate" tabindex="-1">${esc(p.name)}</h2>
+     <div class="reel-bank">${faces}</div>
+     <div class="machine-trim" aria-hidden="true"><span></span><div class="coin-tray"></div><span></span></div>
+    </div>
+   </div>
+   <button type="button" id="pull" class="lever">
+    <span class="lever-mount" aria-hidden="true"><span class="lever-arm"></span></span>
+    <span class="lever-caption">Pull the lever <span aria-hidden="true">↓</span></span>
+   </button>
+   <div class="controls life-next"><button type="button" class="primary" id="next-life" hidden>${lifeTurn+1===players.length?'Start round one':'Pass to '+esc(players[lifeTurn+1].name)}</button></div>
+  </div>
+  <p class="fine spin-instruction" id="reel-status" role="status">One spin sets up your starting life.</p>
+  <div class="life-ledger" aria-label="Starting household">${ledger}</div>
+ </section>`;
+}
+function pullLever(){
+ const button=document.getElementById('pull'), p=players[lifeTurn];
+ const status=document.getElementById('reel-status');
+ const profile=households.findIndex(household=>household.job===p.job);
+ const machine=button.closest('.slot-machine');
+ button.disabled=true;button.classList.add('pulled');
+ machine.dataset.spin='rolling';
+ button.querySelector('.lever-caption').textContent='Reels spinning…';
+ status.textContent='The reels are spinning…';
+ const results=[
+  [reelJob[profile],p.job,money(p.salary)+' salary per round'],
+  [reelHome[profile],p.home,money(p.housing)+' per round'+(p.principal?' · '+money(p.equity)+' equity':'')],
+  [reelCar[profile],p.car,money(p.carValue)+(p.classic?' · Classic':'')],
+  [String(p.children),String(p.children),money(p.children*CHILD_COST)+' per round'],
+  [money(p.cash),money(p.cash),'Available to invest']
+ ];
+ const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ reelTimers.push(window.setTimeout(()=>button.classList.remove('pulled'),650));
+ results.forEach(([short,name,detail],i)=>{
+  const reel=document.getElementById('reel-'+i);
+  if(!reduced)reel.classList.add('rolling');
+  const reveal=()=>{
+   reel.classList.remove('rolling');reel.classList.add('revealed');
+   reel.querySelector('.reel-hold').textContent=short;
+   const row=document.getElementById('deal-'+i);
+   row.querySelector('strong').textContent=name;
+   row.querySelector('small').textContent=detail;
+   row.hidden=false;
+   machine.querySelectorAll('.pilot-lights i')[i].classList.add('lit');
+   status.textContent=reelLabels[i]+': '+name+'. '+detail+'.';
+   if(i===results.length-1){
+    status.textContent+=' Starting net worth '+money(netWorth(p))+'.';
+    machine.dataset.spin='complete';
+    const next=document.getElementById('next-life');
+    next.hidden=false;
+    if(document.activeElement===button||document.activeElement===document.body)next.focus({preventScroll:true});
+   }
+  };
+  reelTimers.push(window.setTimeout(reveal,reduced?250+i*850:1650+i*1550));
+ });
+}
+function beginRound(){
+ roundOpening=players.map(netWorth);
+ players.forEach(p=>{
+  p.cash+=p.salary-p.housing-p.children*CHILD_COST;
+  p.equity+=p.principal;
+ });
+ show('brief');
+}
+function payday(){
+ return '<section class="card"><p class="eyebrow">Payday</p><div class="payday">'+players.map(p=>'<div><strong>'+esc(p.name)+'</strong><span>'+signed(p.salary-p.housing-p.children*CHILD_COST)+' after bills</span><span>'+money(p.cash)+' cash</span></div>').join('')+'</div></section>';
+}
+const stageArt = [
+ ['market-art','<span class="chart-line"></span>'],
+ ['pitch-art','<b>20%</b>'],
+ ['festival-art','<b>LIVE</b>'],
+ ['seed-art','<i></i><i></i><i></i><i></i><i></i>'],
+ ['insurance-art','<b>£</b>'],
+ ['property-art','<i></i><i></i><i></i>'],
+ ['pop-up-art','<i></i>'],
+ ['casino-art','<b></b>']
+];
+function stage(r){
+ const [art,mark]=stageArt[round];
+ return '<section class="round-stage"><div class="stage-copy"><p class="eyebrow">'+r.tag+'</p><h2 id="heading" tabindex="-1">'+r.name+'</h2></div><div class="stage-art '+art+'" aria-hidden="true">'+mark+'</div></section>';
+}
+let rouletteTable;
+function wheel(){
+ return '<canvas id="wheel" class="roulette" width="600" height="600" role="img" aria-label="European roulette wheel with 37 numbered pockets">A European roulette wheel from 0 to 36.</canvas>';
+}
+function show(next){
+ stopNarration();
+ screen=next; const opening=screen==='setup'||screen==='life'; const r=rounds[round], s=scenes[round];
+ const briefingParts=screen==='brief'?[s.news,motoringEvents[round]?.clue].filter(Boolean):[];
+ bulletinRecordings=briefingParts.map(text=>window.PROSPERITY_BULLETINS?.[text]);
+ if(bulletinRecordings.some(file=>!file))bulletinRecordings=[];
+ document.body.dataset.round=opening?'lobby':r.theme??String(round);
+ document.body.dataset.screen=screen;
+ status.textContent=screen==='setup'?'Pass & play':screen==='life'?'Player '+(lifeTurn+1)+' / '+players.length:'Round '+(round+1)+' / '+rounds.length;
+ let html=opening?'':progress();
+ if(screen==='setup') html=setup();
+ if(screen==='life') html=lifeReels();
+ if(screen==='brief'){
+  const news=briefingParts.join(' ');
+  html+=stage(r)+bulletin(news,round===CASINO?'The croupier':'Market bulletin')+payday()+(round===CASINO?scoreboard(null):'')+'<p class="rule">'+r.brief+(round===3?' Funding target: '+money(threshold())+'.':'')+'</p><div class="controls">'+action('Start private choices')+'</div>';
+ }
+ if(screen==='pass') html+='<section class="card pass"><p class="eyebrow">'+(turn+1)+' of '+players.length+' · Private choice</p><h2 id="heading" tabindex="-1">Pass to '+esc(players[turn].name)+'</h2><p>When you have the phone, tap below. Keep your move to yourself.</p>'+action('I’m '+esc(players[turn].name))+'</section>';
+ if(screen==='choice') html+=choice();
+ if(screen==='ready') html+='<section class="card pass">'+heading('All choices locked','Reveal together','Put the phone where everyone can see it.')+action(round===CASINO?'Show the bets':'Reveal the round')+'</section>';
+ if(screen==='wheel') html+=heading('The casino','Bets are in')+'<section class="card wheel-box">'+wheel()+'<p id="spin-status" class="spin-status" role="status">One spin for the whole table.</p><div class="controls">'+action('Spin the wheel','spin')+'</div></section><section class="card"><h3>At the table</h3><div class="moves">'+picks.map((p,i)=>'<p class="move"><strong>'+esc(players[i].name)+'</strong> · No. '+p.number+' · '+(p.amount?money(p.amount)+' on '+p.type:'No cash bet')+'</p>').join('')+'</div></section>';
+ if(screen==='results'){
+  const top=Math.max(...players.map(netWorth));
+  const winners=players.filter(p=>netWorth(p)===top).map(p=>p.name);
+  html+=heading(round===CASINO?'Final standings':r.tag,round===CASINO?(winners.length>1?'A dead heat':esc(winners[0])+' wins'):'The round is settled',round===CASINO?esc(winners.join(' and '))+' · '+money(top)+' net worth':'')+
+  bulletin(report.headline,round===CASINO?'From the casino floor':'Follow-up bulletin')+scoreboard(report.entries)+'<div class="controls">'+action(round===CASINO?'Play again':'Next round')+(round===CASINO?'<button class="secondary" id="new">Change players</button>':'')+'</div>';
+ }
+ app.innerHTML=html+'<p class="footer">Fictional money · Pass the phone for private choices.</p>';
+ if(screen==='wheel'){
+  rouletteTable=Roulette.create(document.getElementById('wheel'),wheelOrder,numberColour);
+  rouletteTable.draw();
+ }
+ window.scrollTo(0,0);
+ document.getElementById('heading')?.focus({preventScroll:true});
+}
+function start(currentNames){
+ reelTimers.forEach(timer=>window.clearTimeout(timer));reelTimers=[];
+ const pool=[...households];
+ players=currentNames.map((name,i)=>{
+  const [profile]=pool.splice(Math.floor(Math.random()*pool.length),1);
+  return {...profile,name:name.trim()||'Player '+(i+1),cash:START-profile.equity-profile.carValue};
+ });
+ scenes=rounds.map((r,i)=>choose(r.variants.filter(variant=>variant!==scenes[i])));
+ const carNews=[...motoring];
+ motoringEvents=rounds.slice(0,-1).map(()=>carNews.splice(Math.floor(Math.random()*carNews.length),1)[0]);
+ round=0;turn=0;lifeTurn=0;picks=[];spinPending=false;
+ show('life');
+}
+function weighted(paths){return Math.random()<paths[0].weight?paths[0]:paths[1];}
+function settle(index, scene, choices, target, spun=null){
+ const sit=()=>outcome(0,'Sat out.');
+ let entries, headline;
+ if(index===0){
+  const path=weighted(scene.paths);
+  headline=path.headline+' '+assets.map((a,i)=>a+' '+(path.rates[i]>0?'+':'')+path.rates[i]+'%').join(' · ')+'.';
+  entries=choices.map(p=>p.type==='pass'?sit():outcome(Math.round(p.amount*path.rates[p.type]/100),money(p.amount)+' in '+assets[p.type]+'.'));
+ }
+ if(index===1){
+  const high=Math.max(0,...choices.map(p=>p.amount));
+  const tied=choices.map((p,i)=>p.amount===high&&high>0?i:null).filter(i=>i!==null);
+  const winner=tied.length?choose(tied):-1;
+  const path=weighted(scene.paths);
+  headline=winner<0?'Nobody bid. The inventor has packed up the demonstration model and would like to validate their parking.':path.headline+' The 20% stake fetched '+money(path.value)+'.'+(tied.length>1?' Tied top bids went to a draw.':'');
+  entries=choices.map((p,i)=>p.type==='pass'?sit():i===winner?outcome(path.value-p.amount,'Won the equity with a '+money(p.amount)+' bid. Sold it for '+money(path.value)+'.'):outcome(0,'Bid '+money(p.amount)+'. The bid was returned.'));
+ }
+ if(index===2){
+  const booked=choices.some(p=>p.type==='book');
+  const sold=booked||Math.random()<scene.chance;
+  headline=booked?scene.act+' took the stage. The festival sold out. '+(scene.act==='ABBA tribute'?'The vicar is keeping the smoke machine.':'The organisers have been asked to turn it down by the next village.'):sold?'The sun came out and the walk-up crowd bought every ticket. The organiser has called it “a very stressful success”.':'The festival drew a small but forgiving crowd. Several were there for the car park.';
+  entries=choices.map(p=>p.type==='pass'?sit():p.type==='book'?outcome(15000,'Booked the headliner for £55,000 and took £70,000.'):outcome(sold?120000:-150000,'Sponsored for £180,000. Received '+money(sold?300000:30000)+' back.'));
+ }
+ if(index===3){
+  const total=choices.reduce((sum,p)=>sum+p.amount,0), funded=total>=target;
+  const hit=funded&&Math.random()<scene.chance;
+  const success=scene.success??(scene.venture==='Walkies'?'It’s booked out until Easter. The first dog has requested a loyalty card.':'The nap pods sold out. Apparently nobody minds drilling once they’re asleep.');
+  headline=scene.venture+' raised '+money(total)+' against a '+money(target)+' target. '+(!funded?'The venture is off. All pledges are back in your pockets.':hit?success:'It launched to several messages of support and almost no paying customers.');
+  entries=choices.map(p=>p.type==='pass'?sit():outcome(!funded?0:hit?p.amount:Math.round(-p.amount*.75),'Pledged '+money(p.amount)+'. '+(!funded?'Refunded in full.':hit?'Your stake doubled.':'You recovered 25% of your stake.')));
+ }
+ if(index===4){
+  const claims=scene.risks.map(r=>Math.random()<r.chance);
+  headline=scene.risks.map((r,i)=>claims[i]?r.hit:r.miss).join(' ');
+  entries=choices.map(p=>{
+   if(p.type==='pass')return sit();
+   const risk=scene.risks[p.type], claim=claims[p.type]?risk.claim:0;
+   return outcome(risk.premium-claim,risk.name+' · '+money(risk.premium)+' premium, '+money(claim)+' claim.');
+  });
+ }
+ if(index===PROPERTY){
+  const path=weighted(scene.paths);
+  headline=path.headline+' '+scene.projects.map((project,i)=>project+' sold for '+money(path.sales[i])).join(' · ')+'.';
+  entries=choices.map(p=>p.type==='pass'?sit():outcome(path.sales[p.type]-propertyCosts[p.type],'Sold '+scene.projects[p.type]+' for '+money(path.sales[p.type])+' after spending '+money(propertyCosts[p.type])+'.'));
+ }
+ if(index===POP_UP){
+  const path=weighted(scene.paths);
+  const stalls=scene.trades.map((_,i)=>choices.filter(p=>p.type===String(i)).length);
+  headline=path.headline+' '+scene.trades.map((trade,i)=>trade+' '+money(path.takings[i])).join(' · ')+'.';
+  entries=choices.map(p=>{
+   if(p.type==='pass')return sit();
+   const takings=path.takings[p.type], count=stalls[p.type];
+   const share=Math.floor(takings/count);
+   return outcome(share-stallCost,scene.trades[p.type]+' · '+money(takings)+' shared across '+count+' '+(count===1?'stall':'stalls')+'. Your share was '+money(share)+'.');
+  });
+ }
+ if(index===CASINO){
+  const colour=numberColour(spun);
+  headline=spun+' '+colour.toLowerCase()+'. '+(choices.some(p=>p.number===spun)?'Someone hit the promotional number. Get the oversized cheque.':'Nobody hit the promotional number. The casino photographer is furious.');
+  entries=choices.map(p=>{
+   const free=p.number===spun?360000:0;
+   const win=spun!==0&&[colour,spun%2?'Odd':'Even',spun<=18?'1–18':'19–36'].includes(p.type);
+   const cash=p.amount*(win?1:-1);
+   return outcome(free+cash,'No. '+p.number+' · '+(free?'Promotional chip paid £360,000.':'Promotional chip missed.')+' '+(p.amount?money(p.amount)+' on '+p.type.toLowerCase()+' '+(win?'won.':'lost.'):'No personal bet.'));
+  });
+ }
+ return {headline,entries};
+}
+function applyResult(spun=null){
+ report=settle(round,scenes[round],picks,threshold(),spun);
+ const market=motoringEvents[round];
+ if(market)report.headline+=' '+market.result;
+ players.forEach((p,i)=>{
+  const entry=report.entries[i];
+  entry.carDelta=market?Math.round(p.carValue*market.rates[p.classic?1:0]/100):0;
+  p.cash+=entry.delta;
+  p.carValue+=entry.carDelta;
+ });
+ show('results');
+}
+function stopNarration(){
+ const current=narration;
+ if(!current)return;
+ narration=null;
+ if(current.audio){
+  current.audio.onended=null;
+  current.audio.onerror=null;
+  current.audio.pause();
+ }else window.speechSynthesis?.cancel();
+ if(current.button.isConnected)current.button.textContent='Read aloud';
+}
+function speakWithDevice(text,button){
+ if(!('speechSynthesis' in window))return;
+ const current={button};
+ narration=current;
+ button.textContent='Stop reading';
+ const line=new SpeechSynthesisUtterance(text);
+ line.lang='en-GB';line.rate=.94;
+ const voice=window.speechSynthesis.getVoices().find(v=>v.lang.toLowerCase()==='en-gb');
+ if(voice)line.voice=voice;
+ line.onend=line.onerror=()=>{if(narration===current)stopNarration();};
+ window.speechSynthesis.speak(line);
+}
+function speak(){
+ if(narration){stopNarration();return;}
+ const button=document.getElementById('read'), text=document.getElementById('bulletin-text')?.textContent;
+ if(!button||!text)return;
+ const files=[...bulletinRecordings];
+ if(!files.length){speakWithDevice(text,button);return;}
+ const audio=new Audio(), current={audio,button};
+ narration=current;
+ button.textContent='Stop reading';
+ const fallback=()=>{
+  if(narration!==current)return;
+  stopNarration();
+  speakWithDevice(text,button);
+ };
+ const playNext=()=>{
+  if(narration!==current)return;
+  const next=files.shift();
+  if(!next){stopNarration();return;}
+  audio.src=next;
+  audio.play().catch(fallback);
+ };
+ audio.onerror=fallback;
+ audio.onended=playNext;
+ playNext();
+}
+app.addEventListener('change',e=>{
+ if(e.target.id!=='count')return;
+ Array.from(document.querySelectorAll('#setup input')).forEach((input,i)=>{names[i]=input.value;});
+ count=Number(e.target.value);show('setup');document.getElementById('count').focus();
+});
+app.addEventListener('input',e=>{
+ if(e.target.id!=='stake-slider'&&e.target.id!=='amount')return;
+ const slider=document.getElementById('stake-slider'), field=document.getElementById('amount');
+ if(e.target===slider)field.value=slider.value==='0'?'':slider.value;
+ const amount=Number(field.value), limit=stakeLimit(round,players[turn]);
+ const valid=Number.isInteger(amount)&&amount>=0&&amount<=limit;
+ if(valid)slider.value=String(amount);
+ slider.setAttribute('aria-valuetext',money(Number(slider.value)));
+ document.getElementById('stake-value').value=valid?money(amount):'—';
+ document.getElementById('error').textContent='';
+});
+app.addEventListener('submit',e=>{
+ e.preventDefault();
+ if(e.target.id==='setup'){
+  const inputs=Array.from(e.target.querySelectorAll('input'));
+  inputs.forEach((input,i)=>{names[i]=input.value;});
+  start(names.slice(0,count));
+ }
+ if(e.target.id==='choice'){
+  if(!selected||(round===CASINO&&number===null))return;
+  const field=document.getElementById('amount');
+  const active=field&&!document.getElementById('amount-wrap').hidden;
+  const amount=active?Number(field.value):0;
+  const limit=stakeLimit(round,players[turn]);
+  if(active&&(!Number.isInteger(amount)||amount<=0||amount>limit)){
+   document.getElementById('error').textContent='Choose an amount from £1 to '+money(limit)+'.';
+   field.focus();
+   return;
+  }
+  picks.push({type:selected,amount,number});turn++;
+  show(turn===players.length?'ready':'pass');
+ }
+});
+app.addEventListener('click',e=>{
+ const button=e.target.closest('button');if(!button)return;
+ if(button.id==='read'){speak();return;}
+ if(button.id==='pull'&&screen==='life'&&!button.disabled){pullLever();return;}
+ if(button.id==='next-life'&&screen==='life'&&!button.hidden){
+  lifeTurn++;
+  if(lifeTurn===players.length)beginRound();
+  else show('life');
+  return;
+ }
+ if(button.dataset.option!==undefined){
+  selected=button.dataset.option;
+  document.querySelectorAll('[data-option]').forEach(b=>b.setAttribute('aria-pressed',b===button));
+  const amount=document.getElementById('amount-wrap');
+  if(amount)amount.hidden=selected==='pass';
+  document.getElementById('error').textContent='';
+  document.getElementById('lock').disabled=round===CASINO&&number===null;
+ }
+ if(button.dataset.number!==undefined){
+  number=Number(button.dataset.number);
+  document.querySelectorAll('[data-number]').forEach(b=>b.setAttribute('aria-pressed',b===button));
+  document.getElementById('lock').disabled=!selected;
+ }
+ if(button.id==='continue'){
+  if(screen==='brief'){turn=0;picks=[];show('pass');}
+  else if(screen==='pass'){selected=round===CASINO?'pass':'';number=null;show('choice');if(round===CASINO)document.querySelector('[data-option="pass"]').setAttribute('aria-pressed','true');}
+  else if(screen==='ready'){if(round===CASINO)show('wheel');else applyResult();}
+  else if(screen==='results'){if(round===CASINO)start(players.map(p=>p.name));else{round++;beginRound();}}
+ }
+ if(button.id==='new'){show('setup');}
+ if(button.id==='spin'&&!spinPending){
+  spinPending=true;button.disabled=true;
+  const label=document.getElementById('spin-status');
+  label.textContent='No more bets.';
+  const n=Math.floor(Math.random()*37);
+  const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const calls=['The ball is in play.','Off the rim…','It’s still moving…',n+' '+numberColour(n).toLowerCase()+'.'];
+  rouletteTable.animate(n,phase=>{label.textContent=calls[phase];},()=>window.setTimeout(()=>applyResult(n),reduced?650:1600),reduced);
+ }
+});
+show('setup');
+</script>
+</body>
+</html>
