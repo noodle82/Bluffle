@@ -2,12 +2,12 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#111714">
 <meta name="robots" content="noindex">
 <title>Prosperity</title>
 <meta name="description" content="An eight-round pass-and-play race to build the highest net worth.">
-<link rel="stylesheet" href="prosperity.css?v=1">
+<link rel="stylesheet" href="prosperity.css?v=2">
 </head>
 <body>
 <header class="top"><div class="frame mast"><div class="brand"><span class="monogram" aria-hidden="true">P</span>Prosperity</div><div class="status" id="status">Pass &amp; play</div></div></header>
@@ -130,6 +130,9 @@ let players=[], scenes=[], picks=[], turn=0, round=0, screen='setup', selected='
 let lifeTurn=0, reelTimers=[], motoringEvents=[], roundOpening=[];
 let names=['','','',''], count=3;
 let bulletinRecordings=[], narration=null;
+let revealPlayer=0, worthAnimation=0;
+const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
+const changeClass=value=>value<0?'loss':value>0?'gain':'unchanged';
 function progress(){
  return `<div class="progress" style="--rounds:${rounds.length}" aria-label="Round ${round+1} of ${rounds.length}">${rounds.map((_,i)=>`<span class="${i<round?'done':i===round?'current':''}"></span>`).join('')}</div>`;
 }
@@ -195,15 +198,77 @@ function choice(){
  const extra=round===2?' The booked act is '+esc(s.act)+'.':'';
  return heading('Private choice',esc(p.name),r.name+' · Cash '+money(cash)+' · Net worth '+money(netWorth(p)))+'<form class="card" id="choice" novalidate><p class="rule outline">'+r.brief+extra+'</p>'+available+field+'<p class="error" id="error" role="alert"></p><div class="controls"><button class="primary" id="lock" disabled>Lock in choice</button></div></form>';
 }
-function scoreboard(results){
+function scoreboard(showRoundChange=false){
  const ranked=players.map((p,i)=>({p,i,worth:netWorth(p)})).sort((a,b)=>b.worth-a.worth);
  const scale=Math.max(150000,...ranked.map(({worth})=>Math.abs(worth-START)));
  return '<section class="card"><p class="eyebrow">Standings · highest net worth first</p><p class="sub fine">The centre line marks £1 million in starting net worth.</p>'+ranked.map(({p,i,worth},rank)=>{
-  const overall=worth-START, cls=overall<0?'loss':overall>0?'gain':'';
-  const result=results?.[i], delta=worth-roundOpening[i];
-  const detail=result?'<p class="fine">'+esc(result.detail)+' Investment '+signed(result.delta)+' · Income after bills '+signed(p.salary-p.housing-p.children*CHILD_COST)+' · Mortgage equity '+signed(p.principal)+' · Car '+signed(result.carDelta)+'.</p>':'';
-  return '<article class="score"><div class="score-top"><span>'+(rank+1)+'. '+esc(p.name)+'</span><span>'+money(worth)+'</span></div><div class="track" aria-hidden="true"><span class="bar '+cls+'" style="width:'+Math.abs(overall)*50/scale+'%"></span></div><div class="score-meta"><span>Cash '+money(p.cash)+'</span><span>Home equity '+money(p.equity)+'</span><span>Car '+money(p.carValue)+'</span><span class="'+cls+'">Overall '+signed(overall)+'</span>'+(result?'<strong class="'+(delta<0?'loss':delta>0?'gain':'')+'">This round '+signed(delta)+'</strong>':'')+'</div>'+detail+'</article>';
+  const overall=worth-START, cls=changeClass(overall), delta=worth-roundOpening[i];
+  return '<article class="score"><div class="score-top"><span>'+(rank+1)+'. '+esc(p.name)+'</span><span>'+money(worth)+'</span></div><div class="track" aria-hidden="true"><span class="bar '+cls+'" style="width:'+Math.abs(overall)*50/scale+'%"></span></div><div class="score-meta"><span>Cash '+money(p.cash)+'</span><span>Home equity '+money(p.equity)+'</span><span>Car '+money(p.carValue)+'</span><span class="'+cls+'">Overall '+signed(overall)+'</span>'+(showRoundChange?'<strong class="'+changeClass(delta)+'">This round '+signed(delta)+'</strong>':'')+'</div></article>';
  }).join('')+'</section>';
+}
+function revealRow(label,detail,change){
+ return `<div class="reveal-row">
+  <dt><strong>${label}</strong><small>${esc(detail)}</small></dt>
+  <dd class="${changeClass(change)}">${signed(change)}</dd>
+ </div>`;
+}
+function playerReveal(){
+ const p=players[revealPlayer], entry=report.entries[revealPlayer], next=players[revealPlayer+1];
+ const previous=roundOpening[revealPlayer], worth=netWorth(p), delta=worth-previous;
+ const childDescription=p.children===1?'1 child':`${p.children} children`;
+ return `<section class="player-reveal" aria-labelledby="heading">
+  <header class="reveal-header">
+   <p class="eyebrow">Round results · Player ${revealPlayer+1} of ${players.length}</p>
+   <h2 id="heading" tabindex="-1">${esc(p.name)}</h2>
+  </header>
+  <div class="reveal-investment reveal-beat">
+   <div><h3>${round===CASINO?'Roulette result':'Investment result'}</h3><p>${esc(entry.detail)}</p></div>
+   <strong class="${changeClass(entry.delta)}">${signed(entry.delta)}</strong>
+  </div>
+  <div class="reveal-ledger reveal-beat">
+   <section class="reveal-group">
+    <h3>Cash changes</h3>
+    <dl>
+     ${revealRow('Job',p.job,p.salary)}
+     ${revealRow('Children',childDescription,-p.children*CHILD_COST)}
+     ${revealRow(p.principal?'Mortgage payment':'Rent',p.home,-p.housing)}
+    </dl>
+    <p class="reveal-subtotal"><span>Closing cash</span><strong>${money(p.cash)}</strong></p>
+   </section>
+   <section class="reveal-group">
+    <h3>Asset changes</h3>
+    <dl>
+     ${revealRow('Home equity',p.principal?'Mortgage principal repaid':'No property owned',p.principal)}
+     ${revealRow('Car value',p.car,entry.carDelta)}
+    </dl>
+    <p class="reveal-subtotal"><span>Closing home equity</span><strong>${money(p.equity)}</strong></p>
+    <p class="reveal-subtotal"><span>Closing car value</span><strong>${money(p.carValue)}</strong></p>
+   </section>
+  </div>
+  <section class="reveal-total reveal-beat" aria-labelledby="worth-label">
+   <h3 id="worth-label">New net worth</h3>
+   <strong class="worth-figure" aria-hidden="true" data-from="${previous}" data-to="${worth}">${money(worth)}</strong>
+   <span class="sr-only">${money(worth)}</span>
+   <p><strong class="${changeClass(delta)}">${signed(delta)}</strong> this round</p>
+   <p class="worth-formula">Closing cash + home equity + car value</p>
+  </section>
+  <div class="controls reveal-actions">${action(next?'See '+esc(next.name)+'’s result':'See standings')}</div>
+ </section>`;
+}
+function animateWorth(){
+ const figure=app.querySelector('.worth-figure');
+ if(!figure||reducedMotion.matches)return;
+ const from=Number(figure.dataset.from), to=Number(figure.dataset.to);
+ if(from===to)return;
+ let start;
+ figure.textContent=money(from);
+ const tick=now=>{
+  start??=now;
+  const fraction=Math.min(1,Math.max(0,(now-start-725)/560));
+  figure.textContent=money(Math.round(from+(to-from)*(1-(1-fraction)**3)));
+  if(fraction<1)worthAnimation=requestAnimationFrame(tick);
+ };
+ worthAnimation=requestAnimationFrame(tick);
 }
 const reelFaces=[
  ['Pilot','Chef','Vet','Coder','Teacher','Solicitor'],
@@ -323,6 +388,7 @@ function wheel(){
 }
 function show(next){
  stopNarration();
+ cancelAnimationFrame(worthAnimation);
  screen=next; const opening=screen==='setup'||screen==='life'; const r=rounds[round], s=scenes[round];
  const briefingParts=screen==='brief'?[s.news,motoringEvents[round]?.clue].filter(Boolean):[];
  bulletinRecordings=briefingParts.map(text=>window.PROSPERITY_BULLETINS?.[text]);
@@ -335,17 +401,18 @@ function show(next){
  if(screen==='life') html=lifeReels();
  if(screen==='brief'){
   const news=briefingParts.join(' ');
-  html+=stage(r)+bulletin(news,round===CASINO?'The croupier':'Market bulletin')+payday()+(round===CASINO?scoreboard(null):'')+'<p class="rule">'+r.brief+(round===3?' Funding target: '+money(threshold())+'.':'')+'</p><div class="controls">'+action('Start private choices')+'</div>';
+  html+=stage(r)+bulletin(news,round===CASINO?'The croupier':'Market bulletin')+payday()+(round===CASINO?scoreboard():'')+'<p class="rule">'+r.brief+(round===3?' Funding target: '+money(threshold())+'.':'')+'</p><div class="controls">'+action('Start private choices')+'</div>';
  }
  if(screen==='pass') html+='<section class="card pass"><p class="eyebrow">'+(turn+1)+' of '+players.length+' · Private choice</p><h2 id="heading" tabindex="-1">Pass to '+esc(players[turn].name)+'</h2><p>When you have the phone, tap below. Keep your move to yourself.</p>'+action('I’m '+esc(players[turn].name))+'</section>';
  if(screen==='choice') html+=choice();
  if(screen==='ready') html+='<section class="card pass">'+heading('All choices locked','Reveal together','Put the phone where everyone can see it.')+action(round===CASINO?'Show the bets':'Reveal the round')+'</section>';
  if(screen==='wheel') html+=heading('The casino','Bets are in')+'<section class="card wheel-box">'+wheel()+'<p id="spin-status" class="spin-status" role="status">One spin for the whole table.</p><div class="controls">'+action('Spin the wheel','spin')+'</div></section><section class="card"><h3>At the table</h3><div class="moves">'+picks.map((p,i)=>'<p class="move"><strong>'+esc(players[i].name)+'</strong> · No. '+p.number+' · '+(p.amount?money(p.amount)+' on '+p.type:'No cash bet')+'</p>').join('')+'</div></section>';
+ if(screen==='reveal')html+=playerReveal();
  if(screen==='results'){
   const top=Math.max(...players.map(netWorth));
   const winners=players.filter(p=>netWorth(p)===top).map(p=>p.name);
   html+=heading(round===CASINO?'Final standings':r.tag,round===CASINO?(winners.length>1?'A dead heat':esc(winners[0])+' wins'):'The round is settled',round===CASINO?esc(winners.join(' and '))+' · '+money(top)+' net worth':'')+
-  bulletin(report.headline,round===CASINO?'From the casino floor':'Follow-up bulletin')+scoreboard(report.entries)+'<div class="controls">'+action(round===CASINO?'Play again':'Next round')+(round===CASINO?'<button class="secondary" id="new">Change players</button>':'')+'</div>';
+  scoreboard(true)+bulletin(report.headline,round===CASINO?'From the casino floor':'Follow-up bulletin')+'<div class="controls">'+action(round===CASINO?'Play again':'Next round')+(round===CASINO?'<button class="secondary" id="new">Change players</button>':'')+'</div>';
  }
  app.innerHTML=html+'<p class="footer">Fictional money · Pass the phone for private choices.</p>';
  if(screen==='wheel'){
@@ -354,6 +421,7 @@ function show(next){
  }
  window.scrollTo(0,0);
  document.getElementById('heading')?.focus({preventScroll:true});
+ if(screen==='reveal')animateWorth();
 }
 function start(currentNames){
  reelTimers.forEach(timer=>window.clearTimeout(timer));reelTimers=[];
@@ -445,7 +513,8 @@ function applyResult(spun=null){
   p.cash+=entry.delta;
   p.carValue+=entry.carDelta;
  });
- show('results');
+ revealPlayer=0;
+ show('reveal');
 }
 function stopNarration(){
  const current=narration;
@@ -560,6 +629,7 @@ app.addEventListener('click',e=>{
   if(screen==='brief'){turn=0;picks=[];show('pass');}
   else if(screen==='pass'){selected=round===CASINO?'pass':'';number=null;show('choice');if(round===CASINO)document.querySelector('[data-option="pass"]').setAttribute('aria-pressed','true');}
   else if(screen==='ready'){if(round===CASINO)show('wheel');else applyResult();}
+  else if(screen==='reveal'){revealPlayer++;show(revealPlayer<players.length?'reveal':'results');}
   else if(screen==='results'){if(round===CASINO)start(players.map(p=>p.name));else{round++;beginRound();}}
  }
  if(button.id==='new'){show('setup');}
@@ -573,6 +643,9 @@ app.addEventListener('click',e=>{
   rouletteTable.animate(n,phase=>{label.textContent=calls[phase];},()=>window.setTimeout(()=>applyResult(n),reduced?650:1600),reduced);
  }
 });
+for(const gesture of ['gesturestart','gesturechange']){
+ app.addEventListener(gesture,event=>event.preventDefault(),{passive:false});
+}
 show('setup');
 </script>
 </body>
