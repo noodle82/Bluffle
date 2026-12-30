@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex">
 <title>Prosperity</title>
 <meta name="description" content="An eight-round pass-and-play race to build the highest net worth.">
-<link rel="stylesheet" href="prosperity.css?v=2">
+<link rel="stylesheet" href="prosperity.css?v=3">
 </head>
 <body>
 <header class="top"><div class="frame mast"><div class="brand"><span class="monogram" aria-hidden="true">P</span>Prosperity</div><div class="status" id="status">Pass &amp; play</div></div></header>
@@ -129,7 +129,8 @@ const app=document.getElementById('app'), status=document.getElementById('status
 let players=[], scenes=[], picks=[], turn=0, round=0, screen='setup', selected='', number=null, report=null, spinPending=false;
 let lifeTurn=0, reelTimers=[], motoringEvents=[], roundOpening=[];
 let names=['','','',''], count=3;
-let bulletinRecordings=[], narration=null;
+let bulletinRecordings=[], narration=null, bulletinPlayer=null, leverDrag=null;
+const downloadedBulletins=new Map();
 let revealPlayer=0, worthAnimation=0;
 const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
 const changeClass=value=>value<0?'loss':value>0?'gain':'unchanged';
@@ -151,8 +152,8 @@ function setup(){
    <div class="seal" aria-hidden="true">£</div>
    <p class="eyebrow">2–4 players · One device</p>
    <h1 id="heading" tabindex="-1">Prosperity</h1>
-   <p class="hero-lead">Spin for your starting life. Make your fortune over ${rounds.length} rounds.</p>
-   <p class="hero-rule">Everyone starts with £1 million in net worth. Who finishes with the most?</p>
+   <p class="hero-lead">Finish with the highest net worth after ${rounds.length} rounds.</p>
+   <p class="hero-rule">Everyone starts with £1 million split between cash, home equity and car value.</p>
   </section>
   <form id="setup" class="card setup">
    <div class="setup-heading"><h2>Set the table</h2><label class="field">Players<select id="count">
@@ -161,7 +162,15 @@ function setup(){
    <div class="fields">${playerFields}</div>
    <button class="primary">Start game <span aria-hidden="true">→</span></button>
   </form>
- </div>`;
+ </div>
+ <section class="card how-to" aria-labelledby="how-to-title">
+  <h2 id="how-to-title">How to play</h2>
+  <ol>
+   <li><strong>Spin for your starting life.</strong> Pull the lever once each to reveal your household and cash.</li>
+   <li><strong>Listen and make your move.</strong> Discuss the news, then pass the phone to lock in your choices privately.</li>
+   <li><strong>Reveal together.</strong> See how each player did, then play on to the roulette finale.</li>
+  </ol>
+ </section>`;
 }
 function threshold(){return {2:250000,3:300000,4:400000}[players.length];}
 function stakeLimit(index, player){
@@ -307,7 +316,9 @@ function lifeReels(){
     </div>
    </div>
    <button type="button" id="pull" class="lever">
-    <span class="lever-mount" aria-hidden="true"><span class="lever-arm"></span></span>
+    <span class="lever-grip" aria-hidden="true">
+     <span class="lever-arm"></span><span class="lever-mount"></span>
+    </span>
     <span class="lever-caption">Pull the lever <span aria-hidden="true">↓</span></span>
    </button>
    <div class="controls life-next"><button type="button" class="primary" id="next-life" hidden>${lifeTurn+1===players.length?'Start round one':'Pass to '+esc(players[lifeTurn+1].name)}</button></div>
@@ -318,6 +329,7 @@ function lifeReels(){
 }
 function pullLever(){
  const button=document.getElementById('pull'), p=players[lifeTurn];
+ if(button.disabled)return;
  const status=document.getElementById('reel-status');
  const profile=households.findIndex(household=>household.job===p.job);
  const machine=button.closest('.slot-machine');
@@ -357,6 +369,35 @@ function pullLever(){
   reelTimers.push(window.setTimeout(reveal,reduced?250+i*850:1650+i*1550));
  });
 }
+function finishLeverDrag(event){
+ if(leverDrag?.id!==event.pointerId)return;
+ const {button,id,grip,moved}=leverDrag;
+ leverDrag=null;
+ button.classList.remove('dragging');
+ button.style.removeProperty('--pull-offset');
+ if(moved||event.type!=='pointerup')grip.dataset.ignoreClick='true';
+ if(grip.hasPointerCapture(id))grip.releasePointerCapture(id);
+}
+app.addEventListener('pointerdown',event=>{
+ const grip=event.target.closest('.lever-grip'), button=grip?.closest('#pull');
+ if(!button||button.disabled||leverDrag||!event.isPrimary||event.button!==0)return;
+ delete grip.dataset.ignoreClick;
+ leverDrag={id:event.pointerId,grip,button,startY:event.clientY,startX:event.clientX,moved:false};
+ button.classList.add('dragging');
+ grip.setPointerCapture(event.pointerId);
+});
+app.addEventListener('pointermove',event=>{
+ if(leverDrag?.id!==event.pointerId)return;
+ const {button,startY,startX}=leverDrag;
+ const distance=event.clientY-startY;
+ if(Math.hypot(distance,event.clientX-startX)>7)leverDrag.moved=true;
+ button.style.setProperty('--pull-offset',Math.max(0,distance)+'px');
+ if(distance>=32){
+  finishLeverDrag(event);
+  pullLever();
+ }
+});
+for(const type of ['pointerup','pointercancel','lostpointercapture'])app.addEventListener(type,finishLeverDrag);
 function beginRound(){
  roundOpening=players.map(netWorth);
  players.forEach(p=>{
@@ -388,6 +429,7 @@ function wheel(){
 }
 function show(next){
  stopNarration();
+ bulletinPlayer=null;
  cancelAnimationFrame(worthAnimation);
  screen=next; const opening=screen==='setup'||screen==='life'; const r=rounds[round], s=scenes[round];
  const briefingParts=screen==='brief'?[s.news,motoringEvents[round]?.clue].filter(Boolean):[];
@@ -415,6 +457,10 @@ function show(next){
   scoreboard(true)+bulletin(report.headline,round===CASINO?'From the casino floor':'Follow-up bulletin')+'<div class="controls">'+action(round===CASINO?'Play again':'Next round')+(round===CASINO?'<button class="secondary" id="new">Change players</button>':'')+'</div>';
  }
  app.innerHTML=html+'<p class="footer">Fictional money · Pass the phone for private choices.</p>';
+ if(bulletinRecordings.length){
+  prepareBulletinPlayer();
+  warmRoundAudio(round+1);
+ }
  if(screen==='wheel'){
   rouletteTable=Roulette.create(document.getElementById('wheel'),wheelOrder,numberColour);
   rouletteTable.draw();
@@ -434,6 +480,8 @@ function start(currentNames){
  const carNews=[...motoring];
  motoringEvents=rounds.slice(0,-1).map(()=>carNews.splice(Math.floor(Math.random()*carNews.length),1)[0]);
  round=0;turn=0;lifeTurn=0;picks=[];spinPending=false;
+ warmRoundAudio(0);
+ window.speechSynthesis?.getVoices();
  show('life');
 }
 function weighted(paths){return Math.random()<paths[0].weight?paths[0]:paths[1];}
@@ -516,11 +564,56 @@ function applyResult(spun=null){
  revealPlayer=0;
  show('reveal');
 }
+function warmRecording(file){
+ if(!file)return null;
+ let recording=downloadedBulletins.get(file);
+ if(!recording){
+  recording={url:null};
+  downloadedBulletins.set(file,recording);
+  recording.ready=fetch(file).then(response=>{
+   if(!response.ok)throw new Error('Recording unavailable');
+   return response.blob();
+  }).then(blob=>{
+   recording.url=URL.createObjectURL(blob);
+   return recording.url;
+  }).catch(()=>{
+   downloadedBulletins.delete(file);
+   return null;
+  });
+ }
+ return recording;
+}
+function warmRoundAudio(index){
+ const manifest=window.PROSPERITY_BULLETINS;
+ if(!manifest||!scenes[index])return;
+ warmRecording(manifest[scenes[index].news]);
+ warmRecording(manifest[motoringEvents[index]?.clue]);
+}
+function prepareBulletinPlayer(){
+ const audio=new Audio();
+ audio.preload='auto';
+ const file=bulletinRecordings[0];
+ const player={audio,source:null};
+ bulletinPlayer=player;
+ const recording=warmRecording(file);
+ const setSource=url=>{
+  if(url!==player.source){
+   audio.src=url;
+   player.source=url;
+  }
+ };
+ if(recording.url)setSource(recording.url);
+ else recording.ready.then(url=>{
+  if(bulletinPlayer===player&&!narration)setSource(url||file);
+ });
+}
 function stopNarration(){
  const current=narration;
  if(!current)return;
  narration=null;
+ clearTimeout(current.startup);
  if(current.audio){
+  current.audio.onplaying=null;
   current.audio.onended=null;
   current.audio.onerror=null;
   current.audio.pause();
@@ -534,7 +627,9 @@ function speakWithDevice(text,button){
  button.textContent='Stop reading';
  const line=new SpeechSynthesisUtterance(text);
  line.lang='en-GB';line.rate=.94;
- const voice=window.speechSynthesis.getVoices().find(v=>v.lang.toLowerCase()==='en-gb');
+ const voices=window.speechSynthesis.getVoices();
+ const voice=voices.find(v=>v.localService&&v.lang.toLowerCase()==='en-gb')
+  ||voices.find(v=>v.localService&&/^en[-_]/i.test(v.lang));
  if(voice)line.voice=voice;
  line.onend=line.onerror=()=>{if(narration===current)stopNarration();};
  window.speechSynthesis.speak(line);
@@ -544,21 +639,37 @@ function speak(){
  const button=document.getElementById('read'), text=document.getElementById('bulletin-text')?.textContent;
  if(!button||!text)return;
  const files=[...bulletinRecordings];
- if(!files.length){speakWithDevice(text,button);return;}
- const audio=new Audio(), current={audio,button};
+ const player=bulletinPlayer;
+ if(!files.length||!player){speakWithDevice(text,button);return;}
+ const {audio}=player;
+ const parts=[scenes[round].news,motoringEvents[round]?.clue].filter(Boolean);
+ const current={audio,button,index:-1,startup:0};
  narration=current;
- button.textContent='Stop reading';
  const fallback=()=>{
   if(narration!==current)return;
+  const remaining=parts.slice(current.index).join(' ')||text;
   stopNarration();
-  speakWithDevice(text,button);
+  speakWithDevice(remaining,button);
  };
  const playNext=()=>{
   if(narration!==current)return;
-  const next=files.shift();
+  current.index++;
+  const next=files[current.index];
   if(!next){stopNarration();return;}
-  audio.src=next;
+  const source=downloadedBulletins.get(next)?.url||next;
+  if(player.source!==source){
+   audio.src=source;
+   player.source=source;
+  }else if(audio.currentTime>0)audio.currentTime=0;
+  button.textContent=audio.readyState>=2?'Stop reading':'Loading audio…';
+  clearTimeout(current.startup);
+  current.startup=setTimeout(fallback,2600);
   audio.play().catch(fallback);
+ };
+ audio.onplaying=()=>{
+  if(narration!==current)return;
+  clearTimeout(current.startup);
+  button.textContent='Stop reading';
  };
  audio.onerror=fallback;
  audio.onended=playNext;
@@ -605,7 +716,12 @@ app.addEventListener('submit',e=>{
 app.addEventListener('click',e=>{
  const button=e.target.closest('button');if(!button)return;
  if(button.id==='read'){speak();return;}
- if(button.id==='pull'&&screen==='life'&&!button.disabled){pullLever();return;}
+ if(button.id==='pull'&&screen==='life'&&!button.disabled){
+  const grip=e.target.closest('.lever-grip');
+  if(grip?.dataset.ignoreClick)delete grip.dataset.ignoreClick;
+  else pullLever();
+  return;
+ }
  if(button.id==='next-life'&&screen==='life'&&!button.hidden){
   lifeTurn++;
   if(lifeTurn===players.length)beginRound();
