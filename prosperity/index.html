@@ -7,27 +7,28 @@
 <meta name="robots" content="noindex">
 <title>Prosperity</title>
 <meta name="description" content="An eight-round pass-and-play race to finish with the most cash.">
-<link rel="stylesheet" href="prosperity.css?v=4">
+<link rel="stylesheet" href="prosperity.css?v=5">
+<link rel="preload" as="image" href="art/reel-illustrations.jpg">
 </head>
 <body>
 <header class="top"><div class="frame mast"><div class="brand"><span class="monogram" aria-hidden="true">P</span>Prosperity</div><div class="status" id="status">Pass &amp; play</div></div></header>
 <main class="frame" id="app"></main>
 <script src="roulette.js"></script>
-<script src="bulletin-audio.js?v=3"></script>
+<script src="bulletin-audio.js?v=4"></script>
 <script>
 'use strict';
 const STAKE_SHARE=.65;
 const households=[
- {job:'Photographer',salary:13000,bill:'Flat rent',cost:5000,cash:56000},
- {job:'Solicitor',salary:14500,bill:'Childcare',cost:7000,cash:60000},
- {job:'Headteacher',salary:12500,bill:'Car payments',cost:5500,cash:64000},
- {job:'Film producer',salary:15000,bill:'Mortgage',cost:8500,cash:68000},
- {job:'Vet',salary:13000,bill:'Childcare',cost:7000,cash:72000},
- {job:'Café owner',salary:11500,bill:'Flat rent',cost:6000,cash:76000},
- {job:'Pilot',salary:12000,bill:'Car payments',cost:7000,cash:80000},
- {job:'Engineer',salary:11000,bill:'Mortgage',cost:6500,cash:84000}
+ {job:'Photographer',jobArt:'camera',salary:13000,bill:'Flat rent',billArt:'cottage',cost:5000,cash:56000},
+ {job:'Solicitor',jobArt:'scales',salary:14500,bill:'Childcare',billArt:'children',cost:7000,cash:60000},
+ {job:'Headteacher',jobArt:'school',salary:12500,bill:'Car payments',billArt:'car',cost:5500,cash:64000},
+ {job:'Film producer',jobArt:'film',salary:15000,bill:'Mortgage',billArt:'townhouse',cost:8500,cash:68000},
+ {job:'Vet',jobArt:'paw',salary:13000,bill:'Childcare',billArt:'children',cost:7000,cash:72000},
+ {job:'Café owner',jobArt:'coffee',salary:11500,bill:'Flat rent',billArt:'cottage',cost:6000,cash:76000},
+ {job:'Pilot',jobArt:'plane',salary:12000,bill:'Car payments',billArt:'car',cost:7000,cash:80000},
+ {job:'Engineer',jobArt:'gears',salary:11000,bill:'Mortgage',billArt:'townhouse',cost:6500,cash:84000}
 ];
-const reelLabels=['Salary','Regular cost','Cash pot'];
+const reelLabels=['Job','Regular cost','Cash pot'];
 const redNumbers=new Set([1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36]);
 const wheelOrder=[0,32,15,19,4,21,2,25,17,34,6,27,13,36,11,30,8,23,10,5,24,16,33,1,20,14,31,9,22,18,29,7,28,12,35,3,26];
 const numberColour=n=>n===0?'Green':redNumbers.has(n)?'Red':'Black';
@@ -260,24 +261,40 @@ function animateWorth(){
  };
  worthAnimation=requestAnimationFrame(tick);
 }
-const reelFaces=[
- ['£11,000','£12,000','£13,000','£14,000','£15,000'],
- ['£5,000','£6,000','£7,000','£8,000'],
- ['£56,000','£64,000','£72,000','£80,000']
+const reelArt=[
+ 'camera','scales','school','film',
+ 'paw','coffee','plane','gears',
+ 'cottage','children','car','townhouse',
+ 'coins','money-bag','money-bags','spark'
 ];
+const reelFaces=[
+ households.map(p=>p.jobArt),
+ [...new Set(households.map(p=>p.billArt))],
+ ['coins','money-bag','money-bags','coins']
+];
+function reelPosition(picture){
+ const slot=reelArt.indexOf(picture), step=100/3;
+ return `--art-x:${slot%4*step}%;--art-y:${Math.floor(slot/4)*step}%`;
+}
+function reelPicture(picture){
+ return `<i class="reel-picture" style="${reelPosition(picture)}" data-picture="${picture}"></i>`;
+}
 function lifeReels(){
  const p=players[lifeTurn];
  const faces=reelLabels.map((label,i)=>{
-  const strip=[...reelFaces[i],...reelFaces[i]].map(face=>`<span>${face}</span>`).join('');
+  const strip=[...reelFaces[i],...reelFaces[i]].map(face=>`<span>${reelPicture(face)}</span>`).join('');
   return `<div class="reel">
    <span class="reel-label">${label}</span>
    <div id="reel-${i}" class="reel-window" aria-hidden="true">
     <div class="reel-strip">${strip}</div>
-    <div class="reel-face"><i class="reel-icon reel-icon--${['job','home','bank'][i]}"></i><strong class="reel-hold">?</strong></div>
+    <div class="reel-face">${reelPicture('spark')}</div>
    </div>
   </div>`;
  }).join('');
- const ledger=reelLabels.map((label,i)=>`<div id="deal-${i}" class="deal-line" hidden><span>${label}</span><strong></strong><small></small></div>`).join('');
+ const ledger=reelLabels.map((label,i)=>`<div id="deal-${i}" class="deal-line" hidden>
+  <div><span>${label}</span><strong class="deal-name"></strong></div>
+  <div><strong class="deal-amount"></strong><small></small></div>
+ </div>`).join('');
  return `<section class="slot-stage">
   <div class="slot-machine">
    <div class="cabinet">
@@ -297,10 +314,11 @@ function lifeReels(){
     </span>
     <span class="lever-caption">Pull the lever <span aria-hidden="true">↓</span></span>
    </button>
-   <div class="controls life-next"><button type="button" class="primary" id="next-life" hidden>${lifeTurn+1===players.length?'Start round one':'Pass to '+esc(players[lifeTurn+1].name)}</button></div>
   </div>
-  <p class="fine spin-instruction" id="reel-status" role="status">One spin sets up your starting life.</p>
-  <div class="life-ledger" aria-label="Starting household">${ledger}</div>
+  <p class="fine spin-instruction" id="life-tip">Three reels decide what you start with.</p>
+  <p class="sr-only" id="reel-status" role="status"></p>
+  <section class="life-ledger" aria-label="Your starting setup" hidden>${ledger}</section>
+  <div class="controls life-next"><button type="button" class="primary" id="next-life" hidden>${lifeTurn+1===players.length?'Start round one':'Pass to '+esc(players[lifeTurn+1].name)}</button></div>
  </section>`;
 }
 function pullLever(){
@@ -308,29 +326,34 @@ function pullLever(){
  if(button.disabled)return;
  const status=document.getElementById('reel-status');
  const machine=button.closest('.slot-machine');
+ document.getElementById('life-tip').hidden=true;
  button.disabled=true;button.classList.add('pulled');
  machine.dataset.spin='rolling';
  button.querySelector('.lever-caption').textContent='Reels spinning…';
  status.textContent='The reels are spinning…';
  const results=[
-  [money(p.salary),money(p.salary),p.job+' · per round'],
-  [money(p.cost),money(p.cost),p.bill+' · per round'],
-  [money(p.cash),money(p.cash),'Your starting balance']
+  [p.jobArt,p.job,money(p.salary),'salary per round'],
+  [p.billArt,p.bill,money(p.cost),'per round'],
+  [p.cash<=64000?'coins':p.cash<=76000?'money-bag':'money-bags','Starting balance',money(p.cash),'']
  ];
  const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
  reelTimers.push(window.setTimeout(()=>button.classList.remove('pulled'),650));
- results.forEach(([short,name,detail],i)=>{
+ results.forEach(([picture,name,amount,detail],i)=>{
   const reel=document.getElementById('reel-'+i);
   if(!reduced)reel.classList.add('rolling');
   const reveal=()=>{
    reel.classList.remove('rolling');reel.classList.add('revealed');
-   reel.querySelector('.reel-hold').textContent=short;
+   const icon=reel.querySelector('.reel-face .reel-picture');
+   icon.style.cssText=reelPosition(picture);
+   icon.dataset.picture=picture;
    const row=document.getElementById('deal-'+i);
-   row.querySelector('strong').textContent=name;
+   row.querySelector('.deal-name').textContent=name;
+   row.querySelector('.deal-amount').textContent=amount;
    row.querySelector('small').textContent=detail;
+   row.parentElement.hidden=false;
    row.hidden=false;
    machine.querySelectorAll('.pilot-lights i')[i].classList.add('lit');
-   status.textContent=reelLabels[i]+': '+name+'. '+detail+'.';
+   status.textContent=`${name}, ${amount}${detail?' '+detail:''}.`;
    if(i===results.length-1){
     machine.dataset.spin='complete';
     const next=document.getElementById('next-life');
@@ -750,6 +773,9 @@ app.addEventListener('click',e=>{
   const label=document.getElementById('spin-status');
   label.textContent='No more bets.';
   const n=Math.floor(Math.random()*37);
+  for(const line of settle(CASINO,scenes[round],picks,threshold(),n).lines){
+   warmRecording(window.PROSPERITY_BULLETINS?.[line]);
+  }
   const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const calls=['The ball is in play.','Off the rim…','It’s still moving…',n+' '+numberColour(n).toLowerCase()+'.'];
   rouletteTable.animate(n,phase=>{label.textContent=calls[phase];},()=>{
